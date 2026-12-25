@@ -1,0 +1,565 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonport/pykrige"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub const DEG_TO_RAD : Double = 0.01745329251994329577
+
+pub const EXPONENTIAL_RANGE_FACTOR : Double = 0.3333333333333333
+
+pub const GAUSSIAN_RANGE_FACTOR : Double = 0.5714285714285714
+
+pub const KRIGING_EPS : Double = 1.0e-10
+
+pub const PI : Double = 3.14159265358979323846
+
+pub fn abs_f64(Double) -> Double
+
+pub fn adjust_points_2d(Array[Point2D], Anisotropy2D) -> Result[(Array[Point2D], AnisotropyTransform2D), KrigingError]
+
+pub fn adjust_points_3d(Array[Point3D], Anisotropy3D) -> Result[(Array[Point3D], AnisotropyTransform3D), KrigingError]
+
+pub fn audit_ok2d(OrdinaryKriging2D, max_loocv_rmse? : Double?, min_loocv_r_squared? : Double?, exact_tol? : Double, unbiased_tol? : Double) -> Result[KrigingAuditCertificate, KrigingError]
+
+pub fn audit_ok3d(OrdinaryKriging3D, max_loocv_rmse? : Double?, min_loocv_r_squared? : Double?, exact_tol? : Double, unbiased_tol? : Double) -> Result[KrigingAuditCertificate, KrigingError]
+
+pub fn audit_uk2d(UniversalKriging2D, max_loocv_rmse? : Double?, min_loocv_r_squared? : Double?, exact_tol? : Double, unbiased_tol? : Double) -> Result[KrigingAuditCertificate, KrigingError]
+
+pub fn audit_uk3d(UniversalKriging3D, max_loocv_rmse? : Double?, min_loocv_r_squared? : Double?, exact_tol? : Double, unbiased_tol? : Double) -> Result[KrigingAuditCertificate, KrigingError]
+
+pub fn available_datasets_2d() -> Array[String]
+
+pub fn available_datasets_3d() -> Array[String]
+
+pub fn dataset_2d_by_name(String) -> Result[Array[Point2D], KrigingError]
+
+pub fn dataset_3d_by_name(String) -> Result[Array[Point3D], KrigingError]
+
+pub fn diff_grid_2d(Grid2DResult, Grid2DResult, tolerance? : Double) -> Result[SnapshotDiffResult, KrigingError]
+
+pub fn diff_grid_3d(Grid3DResult, Grid3DResult, tolerance? : Double) -> Result[SnapshotDiffResult, KrigingError]
+
+pub fn diff_kriging_results(KrigingResult, KrigingResult, tolerance? : Double) -> Result[SnapshotDiffResult, KrigingError]
+
+pub fn drift_term_count_2d(DriftKind) -> Int32
+
+pub fn drift_term_count_3d(DriftKind) -> Int32
+
+pub fn eval_variogram(VariogramModel, Double) -> Result[Double, KrigingError]
+
+pub fn eval_variogram_array(VariogramModel, Array[Double]) -> Result[Array[Double], KrigingError]
+
+pub fn eval_variogram_unchecked(VariogramModel, Double) -> Double
+
+pub fn experimental_variogram_2d(Array[Point2D], nlags? : Int32, estimator? : VariogramEstimator, anisotropy? : Anisotropy2D, max_distance? : Double?, azimuth_deg? : Double?, tolerance_deg? : Double, duplicate_policy? : DuplicatePolicy) -> Result[ExperimentalVariogram, KrigingError]
+
+pub fn experimental_variogram_3d(Array[Point3D], nlags? : Int32, estimator? : VariogramEstimator, anisotropy? : Anisotropy3D, max_distance? : Double?, azimuth_deg? : Double?, dip_deg? : Double?, tolerance_deg? : Double, duplicate_policy? : DuplicatePolicy) -> Result[ExperimentalVariogram, KrigingError]
+
+pub fn fit_variogram(ExperimentalVariogram, VariogramModelKind, weight? : Bool, max_iters? : Int32) -> Result[VariogramFitResult, KrigingError]
+
+pub fn fit_variogram_2d(Array[Point2D], VariogramModelKind, nlags? : Int32, estimator? : VariogramEstimator, anisotropy? : Anisotropy2D, weight? : Bool, azimuth_deg? : Double?, tolerance_deg? : Double, duplicate_policy? : DuplicatePolicy) -> Result[VariogramFitResult, KrigingError]
+
+pub fn fit_variogram_3d(Array[Point3D], VariogramModelKind, nlags? : Int32, estimator? : VariogramEstimator, anisotropy? : Anisotropy3D, weight? : Bool, azimuth_deg? : Double?, dip_deg? : Double?, tolerance_deg? : Double, duplicate_policy? : DuplicatePolicy) -> Result[VariogramFitResult, KrigingError]
+
+pub fn format_points_2d_csv(Array[Point2D], coord_unit? : CoordUnit) -> String
+
+pub fn format_points_3d_csv(Array[Point3D], coord_unit? : CoordUnit) -> String
+
+pub fn is_finite(Double) -> Bool
+
+pub fn linspace(Double, Double, Int32) -> Result[Array[Double], KrigingError]
+
+pub fn loocv_ok2d(OrdinaryKriging2D) -> Result[LoocvResult, KrigingError]
+
+pub fn loocv_ok3d(OrdinaryKriging3D) -> Result[LoocvResult, KrigingError]
+
+pub fn loocv_uk2d(UniversalKriging2D) -> Result[LoocvResult, KrigingError]
+
+pub fn loocv_uk3d(UniversalKriging3D) -> Result[LoocvResult, KrigingError]
+
+pub fn lu_factorize(Array[Double], Int32) -> Result[LuFactor, KrigingError]
+
+pub fn lu_solve(LuFactor, Array[Double]) -> Result[Array[Double], KrigingError]
+
+pub fn parse_points_2d_csv(String, duplicate_policy? : DuplicatePolicy) -> Result[Array[Point2D], KrigingError]
+
+pub fn parse_points_3d_csv(String, duplicate_policy? : DuplicatePolicy) -> Result[Array[Point3D], KrigingError]
+
+pub fn parse_strict_f64(String, Int32, String) -> Result[Double, KrigingError]
+
+pub fn parse_table_2d_csv(String, duplicate_policy? : DuplicatePolicy) -> Result[ParsedTable2D, KrigingError]
+
+pub fn parse_table_3d_csv(String, duplicate_policy? : DuplicatePolicy) -> Result[ParsedTable3D, KrigingError]
+
+pub fn pinv_solve(SymmetricPseudoInv, Array[Double]) -> Result[Array[Double], KrigingError]
+
+pub fn prepare_points_2d(Array[Point2D], min_required? : Int32, duplicate_policy? : DuplicatePolicy) -> Result[Array[Point2D], KrigingError]
+
+pub fn prepare_points_3d(Array[Point3D], min_required? : Int32, duplicate_policy? : DuplicatePolicy) -> Result[Array[Point3D], KrigingError]
+
+pub fn pykrige_doc_example_2d() -> Array[Point2D]
+
+pub fn render_html_report(VariogramFitResult, Grid2DResult, Array[Point2D], KrigingAuditCertificate, LoocvResult, title? : String) -> Result[String, KrigingError]
+
+pub fn render_kriging_2d_svg(Grid2DResult, Array[Point2D], cert? : KrigingAuditCertificate?, title? : String) -> Result[String, KrigingError]
+
+pub fn render_variogram_svg(VariogramFitResult, title? : String) -> Result[String, KrigingError]
+
+pub fn select_k_nearest(Array[Double], Int32) -> Array[Int32]
+
+pub fn sha256_hex(Bytes) -> String
+
+pub fn sha256_points_2d_hex(Array[Point2D]) -> String
+
+pub fn sha256_points_3d_hex(Array[Point3D]) -> String
+
+pub fn solve_linear_system(Array[Double], Array[Double], Int32) -> Result[Array[Double], KrigingError]
+
+pub fn symmetric_jacobi_pinv(Array[Double], Int32, rcond? : Double) -> Result[SymmetricPseudoInv, KrigingError]
+
+pub fn synthetic_anisotropic_vein_2d() -> Array[Point2D]
+
+pub fn synthetic_elevation_2d() -> Array[Point2D]
+
+pub fn synthetic_linear_trend_2d() -> Array[Point2D]
+
+pub fn synthetic_subsurface_3d() -> Array[Point3D]
+
+pub fn validate_anisotropy_2d(Anisotropy2D) -> Result[Unit, KrigingError]
+
+pub fn validate_anisotropy_3d(Anisotropy3D) -> Result[Unit, KrigingError]
+
+pub fn validate_variogram_model(VariogramModel) -> Result[Unit, KrigingError]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Anisotropy2D {
+  scaling : Double
+  angle_deg : Double
+}
+pub fn Anisotropy2D::isotropic() -> Self
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Anisotropy3D {
+  scaling_y : Double
+  scaling_z : Double
+  angle_x_deg : Double
+  angle_y_deg : Double
+  angle_z_deg : Double
+}
+pub fn Anisotropy3D::isotropic() -> Self
+
+pub struct AnisotropyTransform2D {
+  center_x : Double
+  center_y : Double
+  cos_a : Double
+  sin_a : Double
+  scaling : Double
+  is_identity : Bool
+}
+pub fn AnisotropyTransform2D::apply(Self, Double, Double) -> (Double, Double)
+pub fn AnisotropyTransform2D::from_points(Array[Point2D], Anisotropy2D) -> Result[Self, KrigingError]
+
+pub struct AnisotropyTransform3D {
+  center_x : Double
+  center_y : Double
+  center_z : Double
+  r00 : Double
+  r01 : Double
+  r02 : Double
+  r10 : Double
+  r11 : Double
+  r12 : Double
+  r20 : Double
+  r21 : Double
+  r22 : Double
+  scaling_y : Double
+  scaling_z : Double
+  is_identity : Bool
+}
+pub fn AnisotropyTransform3D::apply(Self, Double, Double, Double) -> (Double, Double, Double)
+pub fn AnisotropyTransform3D::from_points(Array[Point3D], Anisotropy3D) -> Result[Self, KrigingError]
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum CoordUnit {
+  Meters
+  Kilometers
+  Centimeters
+  Feet
+}
+pub fn CoordUnit::parse(String) -> Result[Self, KrigingError]
+pub fn CoordUnit::to_meters_factor(Self) -> Double
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum DriftKind {
+  Constant
+  RegionalLinear
+  RegionalQuadratic
+}
+pub fn DriftKind::name(Self) -> String
+pub fn DriftKind::parse(String) -> Result[Self, KrigingError]
+
+pub struct DriftNorm2D {
+  mx : Double
+  my : Double
+  sx : Double
+  sy : Double
+}
+
+pub struct DriftNorm3D {
+  mx : Double
+  my : Double
+  mz : Double
+  sx : Double
+  sy : Double
+  sz : Double
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum DuplicatePolicy {
+  Reject
+  Average
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct ExperimentalVariogram {
+  lags : Array[Double]
+  semivariance : Array[Double]
+  pair_counts : Array[Int32]
+  estimator : VariogramEstimator
+  max_distance : Double
+  azimuth_deg : Double?
+  dip_deg : Double?
+  tolerance_deg : Double?
+}
+
+pub enum GlobalSolver {
+  Lu(LuFactor)
+  Pinv(SymmetricPseudoInv)
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Grid2DResult {
+  xs : Array[Double]
+  ys : Array[Double]
+  nx : Int32
+  ny : Int32
+  z : Array[Double]
+  ss : Array[Double]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Grid3DResult {
+  xs : Array[Double]
+  ys : Array[Double]
+  zs : Array[Double]
+  nx : Int32
+  ny : Int32
+  nz : Int32
+  z : Array[Double]
+  ss : Array[Double]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct KrigingAuditCertificate {
+  certified : Bool
+  dimension : Int32
+  kriging_method : String
+  variogram_model : String
+  sample_count : Int32
+  exact_values : Bool
+  max_weight_sum_err : Double
+  max_drift_repro_err : Double
+  max_exact_value_err : Double
+  max_exact_variance_err : Double
+  min_variance : Double
+  non_finite_count : Int32
+  loocv_rmse : Double
+  loocv_mae : Double
+  loocv_r_squared : Double
+  loocv_msdr : Double
+  variogram_fit_r_squared : Double
+  input_sha256_hex : String
+  findings : Array[String]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum KrigingError {
+  ParseError(Int32, String)
+  InvalidInput(String)
+  InsufficientData(Int32, Int32, String)
+  DuplicateCoordinates(Int32, Int32, Double)
+  InvalidVariogramModel(String)
+  InvalidParameters(String)
+  SingularMatrix(String)
+  NumericalFailure(String)
+  AuditFailed(String)
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct KrigingResult {
+  predictions : Array[Double]
+  variances : Array[Double]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct LoocvResult {
+  count : Int32
+  observed : Array[Double]
+  predicted : Array[Double]
+  variances : Array[Double]
+  residuals : Array[Double]
+  rmse : Double
+  mae : Double
+  me : Double
+  r_squared : Double
+  msdr : Double
+}
+
+pub struct LuFactor {
+  n : Int32
+  lu : Array[Double]
+  pivots : Array[Int32]
+  min_pivot : Double
+  max_pivot : Double
+}
+
+pub struct OrdinaryKriging2D {
+  points : Array[Point2D]
+  adjusted : Array[Point2D]
+  transform : AnisotropyTransform2D
+  anisotropy : Anisotropy2D
+  model : VariogramModel
+  fit_result : VariogramFitResult?
+  exact_values : Bool
+  pseudo_inv : Bool
+  pseudo_inv_eps : Double
+  n_closest_points : Int32?
+  solver : GlobalSolver?
+}
+pub fn OrdinaryKriging2D::execute_grid(Self, Array[Double], Array[Double]) -> Result[Grid2DResult, KrigingError]
+pub fn OrdinaryKriging2D::fit_result(Self) -> VariogramFitResult?
+pub fn OrdinaryKriging2D::model(Self) -> VariogramModel
+pub fn OrdinaryKriging2D::new(Array[Point2D], variogram_kind? : VariogramModelKind, variogram_model? : VariogramModel?, nlags? : Int32, weight? : Bool, estimator? : VariogramEstimator, anisotropy? : Anisotropy2D, exact_values? : Bool, pseudo_inv? : Bool, pseudo_inv_eps? : Double, n_closest_points? : Int32?, duplicate_policy? : DuplicatePolicy) -> Result[Self, KrigingError]
+pub fn OrdinaryKriging2D::points(Self) -> Array[Point2D]
+pub fn OrdinaryKriging2D::predict_detail(Self, Double, Double) -> Result[PointPredictionDetail, KrigingError]
+pub fn OrdinaryKriging2D::predict_point(Self, Double, Double) -> Result[(Double, Double), KrigingError]
+pub fn OrdinaryKriging2D::predict_points(Self, Array[Query2D]) -> Result[KrigingResult, KrigingError]
+pub fn OrdinaryKriging2D::sample_count(Self) -> Int32
+
+pub struct OrdinaryKriging3D {
+  points : Array[Point3D]
+  adjusted : Array[Point3D]
+  transform : AnisotropyTransform3D
+  anisotropy : Anisotropy3D
+  model : VariogramModel
+  fit_result : VariogramFitResult?
+  exact_values : Bool
+  pseudo_inv : Bool
+  pseudo_inv_eps : Double
+  n_closest_points : Int32?
+  solver : GlobalSolver?
+}
+pub fn OrdinaryKriging3D::execute_grid(Self, Array[Double], Array[Double], Array[Double]) -> Result[Grid3DResult, KrigingError]
+pub fn OrdinaryKriging3D::fit_result(Self) -> VariogramFitResult?
+pub fn OrdinaryKriging3D::model(Self) -> VariogramModel
+pub fn OrdinaryKriging3D::new(Array[Point3D], variogram_kind? : VariogramModelKind, variogram_model? : VariogramModel?, nlags? : Int32, weight? : Bool, estimator? : VariogramEstimator, anisotropy? : Anisotropy3D, exact_values? : Bool, pseudo_inv? : Bool, pseudo_inv_eps? : Double, n_closest_points? : Int32?, duplicate_policy? : DuplicatePolicy) -> Result[Self, KrigingError]
+pub fn OrdinaryKriging3D::points(Self) -> Array[Point3D]
+pub fn OrdinaryKriging3D::predict_detail(Self, Double, Double, Double) -> Result[PointPredictionDetail, KrigingError]
+pub fn OrdinaryKriging3D::predict_point(Self, Double, Double, Double) -> Result[(Double, Double), KrigingError]
+pub fn OrdinaryKriging3D::predict_points(Self, Array[Query3D]) -> Result[KrigingResult, KrigingError]
+pub fn OrdinaryKriging3D::sample_count(Self) -> Int32
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct ParsedTable2D {
+  points : Array[Point2D]
+  coord_unit : CoordUnit
+  scale_to_meters : Double
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct ParsedTable3D {
+  points : Array[Point3D]
+  coord_unit : CoordUnit
+  scale_to_meters : Double
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Point2D {
+  x : Double
+  y : Double
+  value : Double
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Point3D {
+  x : Double
+  y : Double
+  z : Double
+  value : Double
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct PointPredictionDetail {
+  prediction : Double
+  variance : Double
+  weights : Array[Double]
+  lagrange_multipliers : Array[Double]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Query2D {
+  x : Double
+  y : Double
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Query3D {
+  x : Double
+  y : Double
+  z : Double
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct SnapshotDiffResult {
+  passed : Bool
+  count : Int32
+  max_pred_abs_diff : Double
+  max_var_abs_diff : Double
+  rmse_pred_diff : Double
+  tolerance : Double
+  failing_indices : Array[Int32]
+  summary : String
+}
+
+pub struct SymmetricPseudoInv {
+  n : Int32
+  pinv : Array[Double]
+  rank : Int32
+  min_nonzero_eig : Double
+  max_abs_eig : Double
+}
+
+pub struct UniversalKriging2D {
+  points : Array[Point2D]
+  adjusted : Array[Point2D]
+  transform : AnisotropyTransform2D
+  anisotropy : Anisotropy2D
+  model : VariogramModel
+  fit_result : VariogramFitResult?
+  drift_kind : DriftKind
+  exact_values : Bool
+  pseudo_inv : Bool
+  pseudo_inv_eps : Double
+  n_closest_points : Int32?
+  drift_count : Int32
+  drift_norm : DriftNorm2D
+  custom_fns : Array[(Double, Double) -> Double]
+  sample_drift : Array[Array[Double]]
+  has_external : Bool
+  solver : GlobalSolver?
+}
+pub fn UniversalKriging2D::drift_term_count(Self) -> Int32
+pub fn UniversalKriging2D::eval_drift(Self, Double, Double) -> Result[Array[Double], KrigingError]
+pub fn UniversalKriging2D::execute_grid(Self, Array[Double], Array[Double]) -> Result[Grid2DResult, KrigingError]
+pub fn UniversalKriging2D::fit_result(Self) -> VariogramFitResult?
+pub fn UniversalKriging2D::model(Self) -> VariogramModel
+pub fn UniversalKriging2D::new(Array[Point2D], drift? : DriftKind, variogram_kind? : VariogramModelKind, variogram_model? : VariogramModel?, nlags? : Int32, weight? : Bool, estimator? : VariogramEstimator, anisotropy? : Anisotropy2D, exact_values? : Bool, pseudo_inv? : Bool, pseudo_inv_eps? : Double, n_closest_points? : Int32?, duplicate_policy? : DuplicatePolicy) -> Result[Self, KrigingError]
+pub fn UniversalKriging2D::new_with_custom_drift(Array[Point2D], Array[(Double, Double) -> Double], variogram_kind? : VariogramModelKind, variogram_model? : VariogramModel?, nlags? : Int32, weight? : Bool, estimator? : VariogramEstimator, anisotropy? : Anisotropy2D, exact_values? : Bool, pseudo_inv? : Bool, pseudo_inv_eps? : Double, n_closest_points? : Int32?, duplicate_policy? : DuplicatePolicy) -> Result[Self, KrigingError]
+pub fn UniversalKriging2D::new_with_external_drift(Array[Point2D], Array[Array[Double]], variogram_kind? : VariogramModelKind, variogram_model? : VariogramModel?, nlags? : Int32, weight? : Bool, estimator? : VariogramEstimator, anisotropy? : Anisotropy2D, exact_values? : Bool, pseudo_inv? : Bool, pseudo_inv_eps? : Double, n_closest_points? : Int32?) -> Result[Self, KrigingError]
+pub fn UniversalKriging2D::points(Self) -> Array[Point2D]
+pub fn UniversalKriging2D::predict_detail(Self, Double, Double) -> Result[PointPredictionDetail, KrigingError]
+pub fn UniversalKriging2D::predict_detail_external(Self, Double, Double, Array[Double]) -> Result[PointPredictionDetail, KrigingError]
+pub fn UniversalKriging2D::predict_point(Self, Double, Double) -> Result[(Double, Double), KrigingError]
+pub fn UniversalKriging2D::predict_points(Self, Array[Query2D]) -> Result[KrigingResult, KrigingError]
+pub fn UniversalKriging2D::sample_count(Self) -> Int32
+
+pub struct UniversalKriging3D {
+  points : Array[Point3D]
+  adjusted : Array[Point3D]
+  transform : AnisotropyTransform3D
+  anisotropy : Anisotropy3D
+  model : VariogramModel
+  fit_result : VariogramFitResult?
+  drift_kind : DriftKind
+  exact_values : Bool
+  pseudo_inv : Bool
+  pseudo_inv_eps : Double
+  n_closest_points : Int32?
+  drift_count : Int32
+  drift_norm : DriftNorm3D
+  custom_fns : Array[(Double, Double, Double) -> Double]
+  sample_drift : Array[Array[Double]]
+  has_external : Bool
+  solver : GlobalSolver?
+}
+pub fn UniversalKriging3D::drift_term_count(Self) -> Int32
+pub fn UniversalKriging3D::eval_drift(Self, Double, Double, Double) -> Result[Array[Double], KrigingError]
+pub fn UniversalKriging3D::execute_grid(Self, Array[Double], Array[Double], Array[Double]) -> Result[Grid3DResult, KrigingError]
+pub fn UniversalKriging3D::fit_result(Self) -> VariogramFitResult?
+pub fn UniversalKriging3D::model(Self) -> VariogramModel
+pub fn UniversalKriging3D::new(Array[Point3D], drift? : DriftKind, variogram_kind? : VariogramModelKind, variogram_model? : VariogramModel?, nlags? : Int32, weight? : Bool, estimator? : VariogramEstimator, anisotropy? : Anisotropy3D, exact_values? : Bool, pseudo_inv? : Bool, pseudo_inv_eps? : Double, n_closest_points? : Int32?, duplicate_policy? : DuplicatePolicy) -> Result[Self, KrigingError]
+pub fn UniversalKriging3D::new_with_custom_drift(Array[Point3D], Array[(Double, Double, Double) -> Double], variogram_kind? : VariogramModelKind, variogram_model? : VariogramModel?, nlags? : Int32, weight? : Bool, estimator? : VariogramEstimator, anisotropy? : Anisotropy3D, exact_values? : Bool, pseudo_inv? : Bool, pseudo_inv_eps? : Double, n_closest_points? : Int32?, duplicate_policy? : DuplicatePolicy) -> Result[Self, KrigingError]
+pub fn UniversalKriging3D::new_with_external_drift(Array[Point3D], Array[Array[Double]], variogram_kind? : VariogramModelKind, variogram_model? : VariogramModel?, nlags? : Int32, weight? : Bool, estimator? : VariogramEstimator, anisotropy? : Anisotropy3D, exact_values? : Bool, pseudo_inv? : Bool, pseudo_inv_eps? : Double, n_closest_points? : Int32?) -> Result[Self, KrigingError]
+pub fn UniversalKriging3D::points(Self) -> Array[Point3D]
+pub fn UniversalKriging3D::predict_detail(Self, Double, Double, Double) -> Result[PointPredictionDetail, KrigingError]
+pub fn UniversalKriging3D::predict_detail_external(Self, Double, Double, Double, Array[Double]) -> Result[PointPredictionDetail, KrigingError]
+pub fn UniversalKriging3D::predict_point(Self, Double, Double, Double) -> Result[(Double, Double), KrigingError]
+pub fn UniversalKriging3D::predict_points(Self, Array[Query3D]) -> Result[KrigingResult, KrigingError]
+pub fn UniversalKriging3D::sample_count(Self) -> Int32
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum VariogramEstimator {
+  Matheron
+  CressieHawkins
+}
+pub fn VariogramEstimator::name(Self) -> String
+pub fn VariogramEstimator::parse(String) -> Result[Self, KrigingError]
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct VariogramFitResult {
+  model : VariogramModel
+  experimental : ExperimentalVariogram
+  sse : Double
+  weighted_sse : Double
+  rmse : Double
+  r_squared : Double
+  iterations : Int32
+  converged : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct VariogramModel {
+  kind : VariogramModelKind
+  params : Array[Double]
+}
+pub fn VariogramModel::exponential(psill~ : Double, range~ : Double, nugget? : Double) -> Result[Self, KrigingError]
+pub fn VariogramModel::from_sill_range_nugget(VariogramModelKind, sill~ : Double, range~ : Double, nugget? : Double) -> Result[Self, KrigingError]
+pub fn VariogramModel::gaussian(psill~ : Double, range~ : Double, nugget? : Double) -> Result[Self, KrigingError]
+pub fn VariogramModel::hole_effect(psill~ : Double, range~ : Double, nugget? : Double) -> Result[Self, KrigingError]
+pub fn VariogramModel::linear(slope~ : Double, nugget? : Double) -> Result[Self, KrigingError]
+pub fn VariogramModel::nugget(Self) -> Double
+pub fn VariogramModel::power(scale~ : Double, exponent~ : Double, nugget? : Double) -> Result[Self, KrigingError]
+pub fn VariogramModel::spherical(psill~ : Double, range~ : Double, nugget? : Double) -> Result[Self, KrigingError]
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) enum VariogramModelKind {
+  Linear
+  Power
+  Gaussian
+  Spherical
+  Exponential
+  HoleEffect
+}
+pub fn VariogramModelKind::name(Self) -> String
+pub fn VariogramModelKind::parse(String) -> Result[Self, KrigingError]
+
+// Type aliases
+
+// Traits

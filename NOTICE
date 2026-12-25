@@ -1,0 +1,67 @@
+MoonBit PyKrige (moonport/pykrige)
+Copyright 2026 moonport contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+All MoonBit source code, dense linear algebra (LU factorization with partial
+pivoting and symmetric Jacobi Moore-Penrose pseudo-inverse), experimental
+Matheron and Cressie-Hawkins semivariogram estimators, damped Levenberg-
+Marquardt variogram parameter fitting, 2D and 3D Ordinary and Universal
+Kriging solvers (global and moving-neighborhood k-NN), fail-closed CSV/geo-
+table parser with physical unit normalization, Leave-One-Out Cross-Validation
+(LOOCV), FIPS 180-4 SHA-256 audit certificates, snapshot diff gates, pure
+MoonBit SVG and offline HTML report visualizers, Node.js CLI tooling, test
+suites, and verification scripts in this repository are clean-room works
+authored for this project with zero third-party runtime dependencies beyond
+the MoonBit standard library (moonbitlang/core).
+
+-------------------------------------------------------------------------------
+Upstream Algorithm & API Attribution
+-------------------------------------------------------------------------------
+
+This project is a clean-room pure MoonBit port inspired by and aligned with the
+mathematical formulations and API conventions of GeoStat-Framework/PyKrige:
+
+  Upstream Repository : https://github.com/GeoStat-Framework/PyKrige
+  Documentation       : https://geostat-framework.readthedocs.io/projects/pykrige/
+  Upstream License    : BSD 3-Clause "New" or "Revised" License
+
+In particular, the six standard theoretical variogram model parameterizations
+(Linear, Power, Gaussian with practical range factor 4/7, Spherical,
+Exponential with practical range factor 1/3, and Hole-Effect), 2D and 3D
+geometric anisotropy rotation/scaling conventions, exact_values vs nugget
+filtering semantics, pseudo-inverse regularization, and Ordinary/Universal
+Kriging KKT linear systems follow the published mathematical formulations of
+PyKrige.
+
+In compliance with the upstream BSD-3-Clause License, the original copyright
+and license notice of GeoStat-Framework/PyKrige is reproduced verbatim below:
+
+  BSD 3-Clause License
+
+  Copyright (c) 2014-2024, PyKrige Developers
+  All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+
+  * Redistributions of source code must retain the above copyright notice, this
+    list of conditions and the following disclaimer.
+
+  * Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+
+  * Neither the name of PyKrige nor the names of its contributors may be used
+    to endorse or promote products derived from this software without specific
+    prior written permission.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+  FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+  SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+  CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+  OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

@@ -980,27 +980,65 @@ pub fn audit_3d_json(
 }
 
 ///|
-/// Compare two snapshot prediction/variance arrays under tolerance `tol`.
+fn parse_csv_f64_list(
+  raw : String,
+  label : String,
+) -> Result[Array[Double], @pykrige.KrigingError] {
+  let trimmed = raw.trim().to_owned()
+  if trimmed.is_empty() {
+    return Err(@pykrige.InvalidInput("Empty numeric array for '" + label + "'"))
+  }
+  let out : Array[Double] = []
+  let mut start = 0
+  let n = trimmed.length()
+  for i in 0..<=n {
+    if i == n || trimmed[i].to_int() == 44 {
+      let tok = trimmed.unsafe_substring(start~, end=i)
+      match @pykrige.parse_strict_f64(tok, out.length() + 1, label) {
+        Err(e) => return Err(e)
+        Ok(v) => out.push(v)
+      }
+      start = i + 1
+    }
+  }
+  Ok(out)
+}
+
+///|
+/// Compare two snapshot prediction/variance arrays (comma-separated numbers) under tolerance `tol`.
 #export_name("diff_arrays_json")
 pub fn diff_arrays_json(
-  base_preds : Array[Double],
-  base_vars : Array[Double],
-  cand_preds : Array[Double],
-  cand_vars : Array[Double],
+  base_preds_csv : String,
+  base_vars_csv : String,
+  cand_preds_csv : String,
+  cand_vars_csv : String,
   tolerance : Double,
 ) -> String {
   let out : Json = match
-    @pykrige.diff_kriging_results(
-      { predictions: base_preds, variances: base_vars, },
-      { predictions: cand_preds, variances: cand_vars, },
-      tolerance~,
+    (
+      parse_csv_f64_list(base_preds_csv, "baseline.predictions"),
+      parse_csv_f64_list(base_vars_csv, "baseline.variances"),
+      parse_csv_f64_list(cand_preds_csv, "candidate.predictions"),
+      parse_csv_f64_list(cand_vars_csv, "candidate.variances"),
     ) {
-    Err(e) => error_envelope(e)
-    Ok(d) =>
-      {
-        "ok": ToJson::to_json(true),
-        "schema": ToJson::to_json(SCHEMA_V1),
-        "diff": ToJson::to_json(d),
+    (Err(e), _, _, _) => error_envelope(e)
+    (_, Err(e), _, _) => error_envelope(e)
+    (_, _, Err(e), _) => error_envelope(e)
+    (_, _, _, Err(e)) => error_envelope(e)
+    (Ok(bp), Ok(bv), Ok(cp), Ok(cv)) =>
+      match
+        @pykrige.diff_kriging_results(
+          { predictions: bp, variances: bv, },
+          { predictions: cp, variances: cv, },
+          tolerance~,
+        ) {
+        Err(e) => error_envelope(e)
+        Ok(d) =>
+          {
+            "ok": ToJson::to_json(true),
+            "schema": ToJson::to_json(SCHEMA_V1),
+            "diff": ToJson::to_json(d),
+          }
       }
   }
   out.stringify()

@@ -208,8 +208,8 @@ pub fn symmetric_jacobi_pinv(
     v[i * n + i] = 1.0
   }
 
-  let sweep_tol = 1.0e-14 * frob
-  let max_sweeps = 80
+  let sweep_tol = 1.0e-15 * frob
+  let max_sweeps = 100
   for _ in 0..<max_sweeps {
     let mut max_off = 0.0
     for p in 0..<n {
@@ -226,7 +226,7 @@ pub fn symmetric_jacobi_pinv(
     for p in 0..<n {
       for q in (p + 1)..<n {
         let apq = m[p * n + q]
-        if abs_f64(apq) <= sweep_tol * 0.1 {
+        if abs_f64(apq) <= 1.0e-16 * frob {
           continue
         }
         let app = m[p * n + p]

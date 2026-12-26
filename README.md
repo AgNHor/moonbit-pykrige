@@ -73,6 +73,7 @@ moon test --target native --deny-warn
 moon build --target js --release --deny-warn
 moon build --target wasm-gc --release --deny-warn
 moon build --target native --release --deny-warn
+python3 tools/bench_perf.py
 moon package --list
 python3 tools/ci-package.py
 python3 tools/ci-consumers.py

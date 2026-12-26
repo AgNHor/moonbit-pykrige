@@ -60,6 +60,9 @@ jobs:
           moon build --target wasm-gc --release --deny-warn
           moon build --target native --release --deny-warn
 
+      - name: Run 3-backend release performance benchmark
+        run: python3 tools/bench_perf.py
+
       - name: Verify Mooncakes package archive and 9 adversarial mutants
         run: |
           moon package --list

@@ -37,6 +37,7 @@ REQUIRED = (
     "NOTICE",
     "SOURCES.md",
     "tools/pykrige.cjs",
+    "tools/bench_perf.py",
     "examples/elevation_2d.csv",
     "examples/borehole_3d.csv",
 )

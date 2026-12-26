@@ -1,12 +1,12 @@
 # Validation & Independent Oracle Evidence (`VALIDATION.md`)
 
-All measurements below were recorded directly from `moonport/pykrige@0.1.0` compiled with **`moonc v1.0.0-rc1`** (`moon 0.1.20261126`) on Python 3.13.9 (NumPy 2.5.1, SciPy 1.18.1) and Node.js v24.18.0.
+All measurements below were recorded directly from `moonport/pykrige@0.1.0` compiled with **`moonc v1.0.0-rc3+59b6157b9`** (`moon 0.1.20261218`) on Python 3.13.9 (NumPy 2.5.1, SciPy 1.18.1) and Node.js v24.18.0.
 
 ## 1. Compiler, Formatting, Interface & 3-Backend Test Suite
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| Minimum compiler floor | `python3 tools/check-moonc-version.py` | **PASS** (`moonc 1.0.0-rc1 >= 1.0.0-rc1`) |
+| Minimum compiler floor | `python3 tools/check-moonc-version.py` | **PASS** (`moonc 1.0.0-rc3 >= 1.0.0-rc1`) |
 | Formatting | `moon fmt --check` | **PASS** (0 diffs) |
 | Frozen `.mbti` interface | `moon info --target wasm-gc` + `git diff --exit-code -- '*.mbti'` | **PASS** |
 | All-target typecheck | `moon check --target all --deny-warn` | **PASS** (0 warnings, 0 errors) |
@@ -38,15 +38,15 @@ All measurements below were recorded directly from `moonport/pykrige@0.1.0` comp
 - **Maximum 3-backend cross-parity drift (`js` vs `wasm-gc` vs `native`)**: **`4.441e-16`** (2 IEEE-754 ULPs).
 - **Direct upstream PyKrige verification**: [`verification/verify_pykrige.py`](verification/verify_pykrige.py) cross-verifies all 6 variogram models, `exact_values=True/False`, 2D/3D anisotropy, k-NN, `pseudo_inv`, `UniversalKriging`, `OrdinaryKriging3D`, and `UniversalKriging3D` directly against `GeoStat-Framework/PyKrige` installed in `.github/workflows/ci.yml` (`pip install pykrige`).
 
-## 3. Release Performance Benchmarks (`cmd/audit_suite`, 5-Run Median)
+## 3. Release Performance Benchmarks (`python3 tools/bench_perf.py`, 5-Run Median)
 
-Executing the full 12-scenario `cmd/audit_suite` workload (including 2D/3D LOOCV loops, 6 variogram models, 26×26 cyclic Jacobi eigendecomposition pseudo-inverse, k-NN, 2D/3D Universal Kriging, and CSV unit-invariance round-trips):
+Executing the full 12-scenario `cmd/audit_suite` workload under **`moonc v1.0.0-rc3+59b6157b9`** (including 2D/3D LOOCV loops, 6 variogram models, 26×26 cyclic Jacobi eigendecomposition pseudo-inverse, k-NN, 2D/3D Universal Kriging, and CSV unit-invariance round-trips):
 
-| Backend (Release) | Median Wall Time (5 runs) | Max Numerical Drift vs JS |
-| --- | --- | --- |
-| **Native** (`audit_suite.exe`) | **`14.23 ms`** | **`4.441e-16`** |
-| **Wasm-GC** (`moonrun audit_suite.wasm`) | **`40.70 ms`** | **`4.441e-16`** |
-| **JavaScript** (`node audit_suite.js`) | **`108.11 ms`** | `0.0` (baseline) |
+| Backend (Release) | Median Wall Time (5 runs) | Min Wall Time | Max Numerical Drift vs JS |
+| --- | --- | --- | --- |
+| **Native** (`audit_suite.exe`) | **`28.95 ms`** | `27.63 ms` | **`4.441e-16`** |
+| **Wasm-GC** (`moonrun audit_suite.wasm`) | **`93.14 ms`** | `78.24 ms` | **`4.441e-16`** |
+| **JavaScript** (`node audit_suite.js`) | **`277.19 ms`** | `247.61 ms` | `0.0` (baseline) |
 
 ## 4. Packaging, CLI Contracts, External Consumer & License Integrity
 

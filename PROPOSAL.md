@@ -46,10 +46,10 @@ MoonBit PyKrige（`moonport/pykrige`）是经典 Python 地统计学与空间插
 
 ### 5.2 实测验证结果
 
-- **编译器与三后端测试**：`tools/check-moonc-version.py` 强制校验 `moonc >= 1.0.0-rc1`、`moon fmt --check`、冻结 `.mbti` 校验、`moon check --target all --deny-warn` 全绿；**35 项** MoonBit 测试（含 5 项白盒不变式测试 `invariants_wbtest.mbt`、6 项变异函数测试 `variogram_test.mbt`、7 项 2D/3D 克里金测试 `kriging_2d_3d_test.mbt`、5 项解析/审计/可视化测试 `parser_audit_viz_test.mbt`、7 项深度一致性与边界测试 `conformance_test.mbt` 及 5 项 `README.mbt.md` 可执行文档测试）在 `js` / `wasm-gc` / `native` 三后端 `--deny-warn` 全部 **35 / 35 通过**。
+- **编译器与三后端测试**：`tools/check-moonc-version.py` 强制校验 `moonc >= 1.0.0-rc1`（已于最新官方 **`moonc v1.0.0-rc3+59b6157b9`** 实测全绿）、`moon fmt --check`、冻结 `.mbti` 校验、`moon check --target all --deny-warn` 全绿；**35 项** MoonBit 测试（含 5 项白盒不变式测试 `invariants_wbtest.mbt`、6 项变异函数测试 `variogram_test.mbt`、7 项 2D/3D 克里金测试 `kriging_2d_3d_test.mbt`、5 项解析/审计/可视化测试 `parser_audit_viz_test.mbt`、7 项深度一致性与边界测试 `conformance_test.mbt` 及 5 项 `README.mbt.md` 可执行文档测试）在 `js` / `wasm-gc` / `native` 三后端 `--deny-warn` 全部 **35 / 35 通过**。
 - **独立 Python + NumPy/SciPy 基准验证（`verification/verify_oracle.py`）**：覆盖全部 12 类 `cmd/audit_suite` 场景（6 种变异函数模型、非精确块金滤波、2D/3D 各向异性、25 点 k-NN 与 26×26 伪逆、2D/3D 线性及二次泛克里金、Matheron 与 Cressie-Hawkins 经验变异函数、M/KM/FT 物理单位不变性及 LOOCV），整体最大绝对误差 **`5.798e-12`**（6 种标准模型与各向异性场景达 **`9.021e-17` ~ `4.441e-16`**），JS / Wasm-GC / Native 三后端最大漂移 **`4.441e-16`**；并配套 `verification/verify_pykrige.py` 在 `.github/workflows/ci.yml` 中直接安装上游 `pykrige` 执行逐项交叉验证。
 - **发布归档、CLI 契约与外部消费者门禁**：`moon package --list` + `tools/ci-package.py` 验证真包与 OSI Apache-2.0 `LICENSE` SHA-256 并拒绝全部 **9 项对抗变异包**；`tools/ci-consumers.py` 通过 **28 项** Node CLI 真实子进程契约测试；`tools/ci-public-consumer.py` 在隔离 `moon work` 工作区跨 `js` / `wasm-gc` / `native` 三后端验证 `examples/public_consumer/` 结果一致。
-- **Release 实测性能（12 场景全量 `cmd/audit_suite`，5 次运行中位数）**：Native **`14.23 ms`**、Wasm-GC **`40.70 ms`**、JS **`108.11 ms`**。
+- **Release 实测性能（`tools/bench_perf.py`，`moonc v1.0.0-rc3` 下 12 场景全量 `cmd/audit_suite`，5 次运行中位数）**：Native **`28.95 ms`**、Wasm-GC **`93.14 ms`**、JS **`277.19 ms`**。
 
 ### 5.3 规范外非目标边界（Out-of-Spec Non-Goals）
 
@@ -77,4 +77,4 @@ MoonBit PyKrige（`moonport/pykrige`）是经典 Python 地统计学与空间插
 
 - **目标仓库**：`https://github.com/moonport/moonbit-pykrige`
 - **Mooncakes 模块状态**：`moonport/pykrige@0.1.0` 当前为**本地预提交占位命名空间**（已通过 `moon package --list` 与 9 项对抗变异归档门禁及三后端 `examples/public_consumer/` 独立消费验证；待绑定正式可发布 `mooncakes.io` 账号并执行 `moon publish` 上线后，方支持下游直接通过 `moon add` 安装）。
-- **提交记录与 CI 覆盖**：`main` 分支按架构与验证阶段分步规范提交（**10 个逻辑清晰提交**，工作区洁净、无构建产物污染），配套 12 步 GitHub Actions 工作流（`.github/workflows/ci.yml`），完整覆盖 `moonc >= 1.0.0-rc1`、`moon fmt --check`、`.mbti` 接口冻结、三后端 `--deny-warn` 测试与 Release 构建、`moon package` 9 变异门禁、28 项 CLI 契约测试、三后端独立消费者测试以及 NumPy/SciPy + 上游 PyKrige 双重离线交叉验证。
+- **提交记录与 CI 覆盖**：`main` 分支按架构与验证阶段分步规范提交（**11 个逻辑清晰提交**，工作区洁净、无构建产物污染），配套 13 步 GitHub Actions 工作流（`.github/workflows/ci.yml`），完整覆盖 `moonc >= 1.0.0-rc1`（兼容 `v1.0.0-rc3`）、`moon fmt --check`、`.mbti` 接口冻结、三后端 `--deny-warn` 测试与 Release 构建、`tools/bench_perf.py` 三后端性能基准、`moon package` 9 变异门禁、28 项 CLI 契约测试、三后端独立消费者测试以及 NumPy/SciPy + 上游 PyKrige 双重离线交叉验证。

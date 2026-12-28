@@ -200,7 +200,8 @@ pub fn variogram_2d_json(
 }
 
 ///|
-/// Compute 3D experimental semivariogram and automatic variogram fit from CSV text.
+/// Compute 3D experimental semivariogram and automatic variogram fit from CSV text
+/// (supports optional 3D directional azimuth/dip/tolerance filtering).
 #export_name("variogram_3d_json")
 pub fn variogram_3d_json(
   csv_text : String,
@@ -213,6 +214,11 @@ pub fn variogram_3d_json(
   ay : Double,
   az : Double,
   weight : Bool,
+  azimuth_deg : Double,
+  use_azimuth : Bool,
+  dip_deg : Double,
+  use_dip : Bool,
+  tolerance_deg : Double,
   dup_policy : String,
 ) -> String {
   let out : Json = match
@@ -227,7 +233,13 @@ pub fn variogram_3d_json(
     (Ok(kind), Ok(est), Ok(dp)) =>
       match @pykrige.parse_table_3d_csv(csv_text, duplicate_policy=dp) {
         Err(e) => error_envelope(e)
-        Ok(tbl) =>
+        Ok(tbl) => {
+          let az_opt : Double? = if use_azimuth {
+            Some(azimuth_deg)
+          } else {
+            None
+          }
+          let dip_opt : Double? = if use_dip { Some(dip_deg) } else { None }
           match
             @pykrige.fit_variogram_3d(
               tbl.points,
@@ -242,6 +254,9 @@ pub fn variogram_3d_json(
                 angle_z_deg: az,
               },
               weight~,
+              azimuth_deg=az_opt,
+              dip_deg=dip_opt,
+              tolerance_deg~,
               duplicate_policy=dp,
             ) {
             Err(e) => error_envelope(e)
@@ -255,6 +270,7 @@ pub fn variogram_3d_json(
                 "fit": ToJson::to_json(fit),
               }
           }
+        }
       }
   }
   out.stringify()

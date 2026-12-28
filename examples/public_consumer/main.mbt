@@ -2,10 +2,18 @@
 /// Standalone external consumer module exercising the public `AgNHor/pykrige` API
 /// across JS, Wasm-GC, and Native backends via `moon work`.
 fn main {
-  // 1. Parse unit-tagged 2D elevation CSV & verify KM/M unit invariance
+  // 1. Parse unit-tagged 2D elevation CSV via strict UTF-16 LE BOM bytes decoder & verify KM/M invariance
   let elev = @pykrige.synthetic_elevation_2d()
   let csv_km = @pykrige.format_points_2d_csv(elev, coord_unit=Kilometers)
-  let parsed = @pykrige.parse_points_2d_csv(csv_km).unwrap()
+  let u16 : FixedArray[Byte] = FixedArray::make(2 + csv_km.length() * 2, b'\x00')
+  u16[0] = b'\xFF'
+  u16[1] = b'\xFE'
+  for i in 0..<csv_km.length() {
+    let cu = csv_km[i].to_int()
+    u16[2 + i * 2] = (cu & 0xFF).to_byte()
+    u16[2 + i * 2 + 1] = ((cu >> 8) & 0xFF).to_byte()
+  }
+  let parsed = @pykrige.parse_points_2d_bytes(Bytes::from_array(u16)).unwrap()
 
   // 2. Fit Spherical variogram + 2D Ordinary Kriging + Audit
   let ok2 = @pykrige.OrdinaryKriging2D::new(
@@ -42,6 +50,18 @@ fn main {
   ).unwrap()
   let cert_ok3 = @pykrige.audit_ok3d(ok3).unwrap()
 
+  // 4b. 2D External Drift (KED) + native KED Audit Certificate
+  let ext2 : Array[Double] = Array::makei(parsed.length(), fn(i) {
+    0.04 * parsed[i].x - 0.02 * parsed[i].y
+  })
+  let ked2 = @pykrige.UniversalKriging2D::new_with_external_drift(
+    parsed,
+    [ext2],
+    variogram_kind=Spherical,
+    nlags=6,
+  ).unwrap()
+  let cert_ked2 = @pykrige.audit_uk2d(ked2).unwrap()
+
   // 5. Grid interpolation + offline SVG & HTML report export
   let xs = @pykrige.linspace(5.0, 95.0, 12).unwrap()
   let ys = @pykrige.linspace(5.0, 95.0, 12).unwrap()
@@ -56,6 +76,7 @@ fn main {
     "ok2d_certified": ToJson::to_json(cert_ok2.certified),
     "uk2d_certified": ToJson::to_json(cert_uk2.certified),
     "ok3d_certified": ToJson::to_json(cert_ok3.certified),
+    "ked2d_certified": ToJson::to_json(cert_ked2.certified),
     "ok2d_sha256": ToJson::to_json(cert_ok2.input_sha256_hex),
     "ok2d_loocv_rmse": ToJson::to_json(cert_ok2.loocv_rmse),
     "uk2d_loocv_rmse": ToJson::to_json(cert_uk2.loocv_rmse),

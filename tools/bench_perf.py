@@ -51,7 +51,7 @@ def main() -> int:
     if not args.json:
         print(
             f"Release end-to-end benchmark: cmd/audit_suite "
-            f"(12 geostatistical scenarios incl. 2D/3D OK+UK, anisotropy, Jacobi pinv, k-NN & LOOCV; median of {args.runs} runs)"
+            f"(14 geostatistical scenarios incl. 2D/3D OK+UK+KED, anisotropy, Jacobi pinv, k-NN, UTF-16 BOM & LOOCV; median of {args.runs} runs)"
         )
 
     for target in ("js", "wasm-gc", "native"):

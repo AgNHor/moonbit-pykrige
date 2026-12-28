@@ -17,6 +17,207 @@ pub(all) struct ParsedTable3D {
 }
 
 ///|
+/// Strictly decode raw UTF-8 (with or without BOM) or UTF-16 LE/BE BOM bytes into a `String`.
+/// Fails closed on empty input, truncated sequences, overlong UTF-8, lone UTF-16 surrogates,
+/// or embedded NUL bytes (never silently replaces malformed bytes with `U+FFFD`).
+pub fn decode_strict_text_bytes(raw : Bytes) -> Result[String, KrigingError] {
+  let n = raw.length()
+  if n == 0 {
+    return Err(ParseError(1, "Empty byte input"))
+  }
+  // UTF-16 LE BOM (FF FE)
+  if n >= 2 && raw[0] == b'\xFF' && raw[1] == b'\xFE' {
+    if (n - 2) % 2 != 0 {
+      return Err(
+        ParseError(1, "Truncated UTF-16 LE byte stream (odd byte length)"),
+      )
+    }
+    let sb = StringBuilder(capacity=(n - 2) / 2)
+    let mut i = 2
+    while i < n {
+      let u = raw[i].to_int() | (raw[i + 1].to_int() << 8)
+      i = i + 2
+      if u == 0 {
+        return Err(
+          ParseError(
+            1,
+            "Unexpected NUL code unit in UTF-16 LE input at byte " +
+            (i - 2).to_string(),
+          ),
+        )
+      }
+      if u >= 0xD800 && u <= 0xDBFF {
+        if i + 1 >= n {
+          return Err(
+            ParseError(1, "Unpaired trailing high surrogate in UTF-16 LE input"),
+          )
+        }
+        let u2 = raw[i].to_int() | (raw[i + 1].to_int() << 8)
+        i = i + 2
+        if u2 < 0xDC00 || u2 > 0xDFFF {
+          return Err(ParseError(1, "Invalid surrogate pair in UTF-16 LE input"))
+        }
+        let cp = 0x10000 + ((u - 0xD800) << 10) + (u2 - 0xDC00)
+        sb.write_char(cp.unsafe_to_char())
+      } else if u >= 0xDC00 && u <= 0xDFFF {
+        return Err(ParseError(1, "Unpaired low surrogate in UTF-16 LE input"))
+      } else {
+        sb.write_char(u.unsafe_to_char())
+      }
+    }
+    return Ok(sb.to_string())
+  }
+  // UTF-16 BE BOM (FE FF)
+  if n >= 2 && raw[0] == b'\xFE' && raw[1] == b'\xFF' {
+    if (n - 2) % 2 != 0 {
+      return Err(
+        ParseError(1, "Truncated UTF-16 BE byte stream (odd byte length)"),
+      )
+    }
+    let sb = StringBuilder(capacity=(n - 2) / 2)
+    let mut i = 2
+    while i < n {
+      let u = (raw[i].to_int() << 8) | raw[i + 1].to_int()
+      i = i + 2
+      if u == 0 {
+        return Err(
+          ParseError(
+            1,
+            "Unexpected NUL code unit in UTF-16 BE input at byte " +
+            (i - 2).to_string(),
+          ),
+        )
+      }
+      if u >= 0xD800 && u <= 0xDBFF {
+        if i + 1 >= n {
+          return Err(
+            ParseError(1, "Unpaired trailing high surrogate in UTF-16 BE input"),
+          )
+        }
+        let u2 = (raw[i].to_int() << 8) | raw[i + 1].to_int()
+        i = i + 2
+        if u2 < 0xDC00 || u2 > 0xDFFF {
+          return Err(ParseError(1, "Invalid surrogate pair in UTF-16 BE input"))
+        }
+        let cp = 0x10000 + ((u - 0xD800) << 10) + (u2 - 0xDC00)
+        sb.write_char(cp.unsafe_to_char())
+      } else if u >= 0xDC00 && u <= 0xDFFF {
+        return Err(ParseError(1, "Unpaired low surrogate in UTF-16 BE input"))
+      } else {
+        sb.write_char(u.unsafe_to_char())
+      }
+    }
+    return Ok(sb.to_string())
+  }
+  // Strict RFC 3629 UTF-8 (strip optional UTF-8 BOM EF BB BF)
+  let mut i = if n >= 3 &&
+    raw[0] == b'\xEF' &&
+    raw[1] == b'\xBB' &&
+    raw[2] == b'\xBF' {
+    3
+  } else {
+    0
+  }
+  let sb = StringBuilder(capacity=n - i)
+  while i < n {
+    let b0 = raw[i].to_int()
+    if b0 == 0 {
+      return Err(
+        ParseError(
+          1,
+          "Unexpected NUL byte in UTF-8 input at offset " + i.to_string(),
+        ),
+      )
+    }
+    if b0 < 0x80 {
+      sb.write_char(b0.unsafe_to_char())
+      i = i + 1
+    } else if b0 >= 0xC2 && b0 <= 0xDF {
+      if i + 1 >= n {
+        return Err(
+          ParseError(
+            1,
+            "Truncated 2-byte UTF-8 sequence at offset " + i.to_string(),
+          ),
+        )
+      }
+      let b1 = raw[i + 1].to_int()
+      if (b1 & 0xC0) != 0x80 {
+        return Err(
+          ParseError(
+            1,
+            "Invalid UTF-8 continuation byte at offset " + i.to_string(),
+          ),
+        )
+      }
+      let cp = ((b0 & 0x1F) << 6) | (b1 & 0x3F)
+      sb.write_char(cp.unsafe_to_char())
+      i = i + 2
+    } else if b0 >= 0xE0 && b0 <= 0xEF {
+      if i + 2 >= n {
+        return Err(
+          ParseError(
+            1,
+            "Truncated 3-byte UTF-8 sequence at offset " + i.to_string(),
+          ),
+        )
+      }
+      let b1 = raw[i + 1].to_int()
+      let b2 = raw[i + 2].to_int()
+      if (b1 & 0xC0) != 0x80 ||
+        (b2 & 0xC0) != 0x80 ||
+        (b0 == 0xE0 && b1 < 0xA0) ||
+        (b0 == 0xED && b1 >= 0xA0) {
+        return Err(
+          ParseError(
+            1,
+            "Invalid 3-byte UTF-8 sequence at offset " + i.to_string(),
+          ),
+        )
+      }
+      let cp = ((b0 & 0x0F) << 12) | ((b1 & 0x3F) << 6) | (b2 & 0x3F)
+      sb.write_char(cp.unsafe_to_char())
+      i = i + 3
+    } else if b0 >= 0xF0 && b0 <= 0xF4 {
+      if i + 3 >= n {
+        return Err(
+          ParseError(
+            1,
+            "Truncated 4-byte UTF-8 sequence at offset " + i.to_string(),
+          ),
+        )
+      }
+      let b1 = raw[i + 1].to_int()
+      let b2 = raw[i + 2].to_int()
+      let b3 = raw[i + 3].to_int()
+      if (b1 & 0xC0) != 0x80 ||
+        (b2 & 0xC0) != 0x80 ||
+        (b3 & 0xC0) != 0x80 ||
+        (b0 == 0xF0 && b1 < 0x90) ||
+        (b0 == 0xF4 && b1 >= 0x90) {
+        return Err(
+          ParseError(
+            1,
+            "Invalid 4-byte UTF-8 sequence at offset " + i.to_string(),
+          ),
+        )
+      }
+      let cp = ((b0 & 0x07) << 18) |
+        ((b1 & 0x3F) << 12) |
+        ((b2 & 0x3F) << 6) |
+        (b3 & 0x3F)
+      sb.write_char(cp.unsafe_to_char())
+      i = i + 4
+    } else {
+      return Err(
+        ParseError(1, "Invalid UTF-8 lead byte at offset " + i.to_string()),
+      )
+    }
+  }
+  Ok(sb.to_string())
+}
+
+///|
 /// Strip leading UTF-8 BOM (`U+FEFF`) if present.
 fn strip_utf8_bom(text : String) -> String {
   if text.length() > 0 && text[0].to_int() == 0xFEFF {
@@ -59,24 +260,80 @@ fn split_lines_crlf(text : String) -> Array[String] {
 }
 
 ///|
-/// Split a data line by comma or semicolon (or whitespace if no delimiter present).
-fn split_csv_fields(line : String) -> Array[String] {
+/// Strictly split a data line by comma, semicolon, or whitespace, supporting RFC-4180 double-quoted
+/// fields (common in Excel/QGIS/pandas CSV exports) and failing closed on unterminated quotes.
+fn split_csv_fields_strict(
+  line : String,
+  line_no : Int32,
+) -> Result[Array[String], KrigingError] {
   let has_comma = line.contains(",")
   let has_semi = !has_comma && line.contains(";")
   let fields : Array[String] = []
+  let n = line.length()
   if has_comma || has_semi {
     let sep = if has_comma { 44 } else { 59 } // ',' or ';'
-    let mut start = 0
-    let n = line.length()
-    for i in 0..<n {
-      if line[i].to_int() == sep {
+    let mut i = 0
+    while true {
+      // Skip leading spaces/tabs before a field
+      while i < n && (line[i].to_int() == 32 || line[i].to_int() == 9) {
+        i = i + 1
+      }
+      if i < n && line[i].to_int() == 34 { // '"'
+        i = i + 1
+        let sb = StringBuilder(capacity=16)
+        let mut closed = false
+        while i < n {
+          let cu = line[i].to_int()
+          if cu == 34 {
+            if i + 1 < n && line[i + 1].to_int() == 34 {
+              sb.write_char('"')
+              i = i + 2
+            } else {
+              closed = true
+              i = i + 1
+              break
+            }
+          } else {
+            sb.write_char(cu.unsafe_to_char())
+            i = i + 1
+          }
+        }
+        if !closed {
+          return Err(ParseError(line_no, "Unterminated quoted CSV field"))
+        }
+        while i < n && (line[i].to_int() == 32 || line[i].to_int() == 9) {
+          i = i + 1
+        }
+        fields.push(sb.to_string().trim().to_owned())
+        if i >= n {
+          break
+        }
+        if line[i].to_int() != sep {
+          return Err(
+            ParseError(
+              line_no, "Unexpected trailing characters after quoted CSV field",
+            ),
+          )
+        }
+        i = i + 1
+      } else {
+        let start = i
+        while i < n && line[i].to_int() != sep {
+          if line[i].to_int() == 34 {
+            return Err(
+              ParseError(line_no, "Unexpected quote inside unquoted CSV field"),
+            )
+          }
+          i = i + 1
+        }
         fields.push(line.unsafe_substring(start~, end=i).trim().to_owned())
-        start = i + 1
+        if i >= n {
+          break
+        }
+        i = i + 1
       }
     }
-    fields.push(line.unsafe_substring(start~, end=n).trim().to_owned())
   } else {
-    let n = line.length()
     let mut i = 0
     while i < n {
       while i < n && (line[i].to_int() == 32 || line[i].to_int() == 9) {
@@ -85,14 +342,40 @@ fn split_csv_fields(line : String) -> Array[String] {
       if i >= n {
         break
       }
-      let start = i
-      while i < n && line[i].to_int() != 32 && line[i].to_int() != 9 {
+      if line[i].to_int() == 34 {
         i = i + 1
+        let sb = StringBuilder(capacity=16)
+        let mut closed = false
+        while i < n {
+          let cu = line[i].to_int()
+          if cu == 34 {
+            if i + 1 < n && line[i + 1].to_int() == 34 {
+              sb.write_char('"')
+              i = i + 2
+            } else {
+              closed = true
+              i = i + 1
+              break
+            }
+          } else {
+            sb.write_char(cu.unsafe_to_char())
+            i = i + 1
+          }
+        }
+        if !closed {
+          return Err(ParseError(line_no, "Unterminated quoted field"))
+        }
+        fields.push(sb.to_string().trim().to_owned())
+      } else {
+        let start = i
+        while i < n && line[i].to_int() != 32 && line[i].to_int() != 9 {
+          i = i + 1
+        }
+        fields.push(line.unsafe_substring(start~, end=i))
       }
-      fields.push(line.unsafe_substring(start~, end=i))
     }
   }
-  fields
+  Ok(fields)
 }
 
 ///|
@@ -162,20 +445,38 @@ pub fn parse_strict_f64(
 }
 
 ///|
-/// Parse a `# KEY: VALUE` directive line strictly (fail-closed on unknown directives or units).
+/// Return `true` if `crs_upper` declares a geographic angular degree CRS incompatible
+/// with Cartesian Euclidean kriging without prior projection.
+fn is_geographic_degree_crs(crs_upper : String) -> Bool {
+  crs_upper.contains("EPSG:4326") ||
+  crs_upper.contains("EPSG:4269") ||
+  crs_upper.contains("EPSG:4267") ||
+  crs_upper.contains("CRS84") ||
+  crs_upper.contains("WGS84") ||
+  crs_upper.contains("WGS 84") ||
+  crs_upper.contains("WGS_84") ||
+  crs_upper.contains("LONLAT") ||
+  crs_upper.contains("LATLON") ||
+  crs_upper.contains("GEOGRAPHIC")
+}
+
+///|
+/// Parse a `# KEY: VALUE` directive line strictly (fail-closed on unknown directives, unknown units,
+/// mid-file/conflicting `# UNIT:` changes, or unprojected geographic degree `# CRS:`).
 /// Plain free-form comments without `:` are permitted as metadata notes.
 fn parse_directive_line(
   trimmed : String,
   line_no : Int32,
-  current_unit : CoordUnit,
-) -> Result[CoordUnit, KrigingError] {
+  declared_unit : CoordUnit?,
+  seen_data : Bool,
+) -> Result[CoordUnit?, KrigingError] {
   // trimmed starts with '#'
   let body = trimmed
     .unsafe_substring(start=1, end=trimmed.length())
     .trim()
     .to_owned()
   if body.is_empty() {
-    return Ok(current_unit)
+    return Ok(declared_unit)
   }
   // Find ':' separator
   let mut colon_idx = -1
@@ -186,7 +487,7 @@ fn parse_directive_line(
     }
   }
   if colon_idx < 0 {
-    return Ok(current_unit)
+    return Ok(declared_unit)
   }
   let raw_key = body
     .unsafe_substring(start=0, end=colon_idx)
@@ -198,8 +499,38 @@ fn parse_directive_line(
     .trim()
     .to_owned()
   if raw_key == "UNIT" || raw_key == "COORD_UNIT" || raw_key == "UNITS" {
+    if seen_data {
+      return Err(
+        ParseError(
+          line_no,
+          "Coordinate unit directive '# " +
+          raw_key +
+          ": " +
+          raw_val +
+          "' must appear before data rows (mid-file unit switching is rejected)",
+        ),
+      )
+    }
     match CoordUnit::parse(raw_val) {
-      Ok(u) => Ok(u)
+      Ok(u) =>
+        match declared_unit {
+          Some(prev) =>
+            if prev != u {
+              Err(
+                ParseError(
+                  line_no,
+                  "Conflicting coordinate unit directive '# " +
+                  raw_key +
+                  ": " +
+                  raw_val +
+                  "' contradicts earlier unit declaration",
+                ),
+              )
+            } else {
+              Ok(Some(u))
+            }
+          None => Ok(Some(u))
+        }
       Err(_) =>
         Err(
           ParseError(
@@ -212,8 +543,22 @@ fn parse_directive_line(
           ),
         )
     }
-  } else if raw_key == "CRS" ||
-    raw_key == "NAME" ||
+  } else if raw_key == "CRS" {
+    if raw_val.is_empty() {
+      Err(ParseError(line_no, "Empty value for metadata directive '# CRS:'"))
+    } else if is_geographic_degree_crs(raw_val.to_upper()) {
+      Err(
+        ParseError(
+          line_no,
+          "Geographic degree CRS '# CRS: " +
+          raw_val +
+          "' is rejected by Cartesian Euclidean kriging; project coordinates to a planar metric CRS (e.g. UTM) first",
+        ),
+      )
+    } else {
+      Ok(declared_unit)
+    }
+  } else if raw_key == "NAME" ||
     raw_key == "SOURCE" ||
     raw_key == "DESCRIPTION" ||
     raw_key == "VALUE_UNIT" {
@@ -225,7 +570,7 @@ fn parse_directive_line(
         ),
       )
     } else {
-      Ok(current_unit)
+      Ok(declared_unit)
     }
   } else {
     Err(
@@ -263,7 +608,7 @@ pub fn parse_table_2d_csv(
   duplicate_policy~ : DuplicatePolicy = Reject,
 ) -> Result[ParsedTable2D, KrigingError] {
   let lines = split_lines_crlf(text)
-  let mut coord_unit = Meters
+  let mut declared_unit : CoordUnit? = None
   let mut seen_data_or_header = false
   let raw_points : Array[Point2D] = []
 
@@ -274,15 +619,24 @@ pub fn parse_table_2d_csv(
       continue
     }
     if trimmed.has_prefix("#") {
-      match parse_directive_line(trimmed, line_no, coord_unit) {
+      match
+        parse_directive_line(
+          trimmed,
+          line_no,
+          declared_unit,
+          !raw_points.is_empty(),
+        ) {
         Err(e) => return Err(e)
         Ok(u) => {
-          coord_unit = u
+          declared_unit = u
           continue
         }
       }
     }
-    let fields = split_csv_fields(trimmed)
+    let fields = match split_csv_fields_strict(trimmed, line_no) {
+      Err(e) => return Err(e)
+      Ok(f) => f
+    }
     if fields.length() != 3 {
       return Err(
         ParseError(
@@ -309,6 +663,10 @@ pub fn parse_table_2d_csv(
       Err(e) => return Err(e)
       Ok(v) => v
     }
+    let coord_unit = match declared_unit {
+      Some(u) => u
+      None => Meters
+    }
     let scale = coord_unit.to_meters_factor()
     raw_points.push({ x: x * scale, y: y * scale, value, })
   }
@@ -316,14 +674,42 @@ pub fn parse_table_2d_csv(
   if raw_points.is_empty() {
     return Err(ParseError(1, "No valid 2D data rows found in CSV input"))
   }
+  let final_unit = match declared_unit {
+    Some(u) => u
+    None => Meters
+  }
   match prepare_points_2d(raw_points, min_required=2, duplicate_policy~) {
     Err(e) => Err(e)
     Ok(pts) =>
       Ok({
         points: pts,
-        coord_unit,
-        scale_to_meters: coord_unit.to_meters_factor(),
+        coord_unit: final_unit,
+        scale_to_meters: final_unit.to_meters_factor(),
       })
+  }
+}
+
+///|
+/// Strictly decode UTF-8 / UTF-16 LE/BE BOM bytes and parse a 2D geo-table CSV.
+pub fn parse_table_2d_bytes(
+  raw : Bytes,
+  duplicate_policy~ : DuplicatePolicy = Reject,
+) -> Result[ParsedTable2D, KrigingError] {
+  match decode_strict_text_bytes(raw) {
+    Err(e) => Err(e)
+    Ok(text) => parse_table_2d_csv(text, duplicate_policy~)
+  }
+}
+
+///|
+/// Convenience wrapper returning only normalized `Array[Point2D]` from UTF-8 / UTF-16 bytes.
+pub fn parse_points_2d_bytes(
+  raw : Bytes,
+  duplicate_policy~ : DuplicatePolicy = Reject,
+) -> Result[Array[Point2D], KrigingError] {
+  match parse_table_2d_bytes(raw, duplicate_policy~) {
+    Err(e) => Err(e)
+    Ok(t) => Ok(t.points)
   }
 }
 
@@ -347,7 +733,7 @@ pub fn parse_table_3d_csv(
   duplicate_policy~ : DuplicatePolicy = Reject,
 ) -> Result[ParsedTable3D, KrigingError] {
   let lines = split_lines_crlf(text)
-  let mut coord_unit = Meters
+  let mut declared_unit : CoordUnit? = None
   let mut seen_data_or_header = false
   let raw_points : Array[Point3D] = []
 
@@ -358,15 +744,24 @@ pub fn parse_table_3d_csv(
       continue
     }
     if trimmed.has_prefix("#") {
-      match parse_directive_line(trimmed, line_no, coord_unit) {
+      match
+        parse_directive_line(
+          trimmed,
+          line_no,
+          declared_unit,
+          !raw_points.is_empty(),
+        ) {
         Err(e) => return Err(e)
         Ok(u) => {
-          coord_unit = u
+          declared_unit = u
           continue
         }
       }
     }
-    let fields = split_csv_fields(trimmed)
+    let fields = match split_csv_fields_strict(trimmed, line_no) {
+      Err(e) => return Err(e)
+      Ok(f) => f
+    }
     if fields.length() != 4 {
       return Err(
         ParseError(
@@ -397,6 +792,10 @@ pub fn parse_table_3d_csv(
       Err(e) => return Err(e)
       Ok(v) => v
     }
+    let coord_unit = match declared_unit {
+      Some(u) => u
+      None => Meters
+    }
     let scale = coord_unit.to_meters_factor()
     raw_points.push({ x: x * scale, y: y * scale, z: z * scale, value, })
   }
@@ -404,14 +803,42 @@ pub fn parse_table_3d_csv(
   if raw_points.is_empty() {
     return Err(ParseError(1, "No valid 3D data rows found in CSV input"))
   }
+  let final_unit = match declared_unit {
+    Some(u) => u
+    None => Meters
+  }
   match prepare_points_3d(raw_points, min_required=2, duplicate_policy~) {
     Err(e) => Err(e)
     Ok(pts) =>
       Ok({
         points: pts,
-        coord_unit,
-        scale_to_meters: coord_unit.to_meters_factor(),
+        coord_unit: final_unit,
+        scale_to_meters: final_unit.to_meters_factor(),
       })
+  }
+}
+
+///|
+/// Strictly decode UTF-8 / UTF-16 LE/BE BOM bytes and parse a 3D geo-table CSV.
+pub fn parse_table_3d_bytes(
+  raw : Bytes,
+  duplicate_policy~ : DuplicatePolicy = Reject,
+) -> Result[ParsedTable3D, KrigingError] {
+  match decode_strict_text_bytes(raw) {
+    Err(e) => Err(e)
+    Ok(text) => parse_table_3d_csv(text, duplicate_policy~)
+  }
+}
+
+///|
+/// Convenience wrapper returning only normalized `Array[Point3D]` from UTF-8 / UTF-16 bytes.
+pub fn parse_points_3d_bytes(
+  raw : Bytes,
+  duplicate_policy~ : DuplicatePolicy = Reject,
+) -> Result[Array[Point3D], KrigingError] {
+  match parse_table_3d_bytes(raw, duplicate_policy~) {
+    Err(e) => Err(e)
+    Ok(t) => Ok(t.points)
   }
 }
 

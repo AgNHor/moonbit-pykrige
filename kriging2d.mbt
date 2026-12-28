@@ -964,7 +964,7 @@ pub fn UniversalKriging2D::eval_drift(
   if self.has_external {
     return Err(
       InvalidInput(
-        "External drift model requires predict_point_external(x, y, external_values)",
+        "External drift model requires predict_point_external / predict_detail_external",
       ),
     )
   }
@@ -1015,6 +1015,95 @@ pub fn UniversalKriging2D::predict_detail_external(
     dv[i + 1] = external_values[i]
   }
   self.solve_with_drift_vec(x, y, dv)
+}
+
+///|
+/// Predict `(z_star, kriging_variance)` for a 2D external-drift (KED) model.
+pub fn UniversalKriging2D::predict_point_external(
+  self : UniversalKriging2D,
+  x : Double,
+  y : Double,
+  external_values : Array[Double],
+) -> Result[(Double, Double), KrigingError] {
+  match self.predict_detail_external(x, y, external_values) {
+    Err(e) => Err(e)
+    Ok(d) => Ok((d.prediction, d.variance))
+  }
+}
+
+///|
+/// Predict values and kriging variances for an array of 2D KED query points and per-query covariates.
+pub fn UniversalKriging2D::predict_points_external(
+  self : UniversalKriging2D,
+  queries : Array[Query2D],
+  external_targets : Array[Array[Double]],
+) -> Result[KrigingResult, KrigingError] {
+  let m = queries.length()
+  if external_targets.length() != m {
+    return Err(
+      InvalidInput(
+        "External drift target rows length must match 2D queries length",
+      ),
+    )
+  }
+  let preds : Array[Double] = Array::make(m, 0.0)
+  let vars : Array[Double] = Array::make(m, 0.0)
+  for i in 0..<m {
+    match
+      self.predict_detail_external(
+        queries[i].x,
+        queries[i].y,
+        external_targets[i],
+      ) {
+      Err(e) => return Err(e)
+      Ok(d) => {
+        preds[i] = d.prediction
+        vars[i] = d.variance
+      }
+    }
+  }
+  Ok({ predictions: preds, variances: vars, })
+}
+
+///|
+/// Evaluate 2D Universal Kriging with External Drift (KED) over a regular `ny x nx` grid
+/// using row-major per-cell covariate vectors (`external_grid.length() == nx * ny`).
+pub fn UniversalKriging2D::execute_grid_external(
+  self : UniversalKriging2D,
+  xs : Array[Double],
+  ys : Array[Double],
+  external_grid : Array[Array[Double]],
+) -> Result[Grid2DResult, KrigingError] {
+  let nx = xs.length()
+  let ny = ys.length()
+  if nx == 0 || ny == 0 {
+    return Err(InvalidInput("Grid axes xs and ys must be non-empty"))
+  }
+  let total = nx * ny
+  if external_grid.length() != total {
+    return Err(
+      InvalidInput(
+        "External drift grid length must equal nx * ny (" +
+        total.to_string() +
+        ")",
+      ),
+    )
+  }
+  let z : Array[Double] = Array::make(total, 0.0)
+  let ss : Array[Double] = Array::make(total, 0.0)
+  for iy in 0..<ny {
+    for ix in 0..<nx {
+      let idx = iy * nx + ix
+      match self.predict_detail_external(xs[ix], ys[iy], external_grid[idx]) {
+        Err(e) => return Err(e)
+        Ok(d) => {
+          z[idx] = d.prediction
+          ss[idx] = d.variance
+        }
+      }
+    }
+  }
+  Ok({ xs: xs.copy(), ys: ys.copy(), nx, ny, z, ss, })
 }
 
 ///|

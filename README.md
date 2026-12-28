@@ -2,7 +2,7 @@
 
 Clean-room pure **MoonBit 1.0** (`moonc >= 1.0.0-rc1`) port of **`GeoStat-Framework/PyKrige`** (BSD-3-Clause) for geostatistics, experimental & theoretical variogram modeling, and **2D / 3D Ordinary & Universal Kriging** spatial interpolation — with **zero third-party runtime dependencies** (`moonbitlang/core` only), **zero C/Python FFI**, full **JS / Wasm-GC / Native** cross-backend parity (`4.441e-16` max drift), independent **Audit Certificates**, and zero-dependency **SVG & offline HTML5** visualization.
 
-> **Published on Mooncakes**: [`AgNHor/pykrige@0.1.0`](https://mooncakes.io/docs/AgNHor/pykrige) is live on `mooncakes.io` (`moon add AgNHor/pykrige@0.1.0`), verified green on GitHub Actions CI ([Run `52282797044`](https://github.com/AgNHor/moonbit-pykrige/actions/runs/52282797044)).
+> **Published on Mooncakes**: [`AgNHor/pykrige`](https://mooncakes.io/docs/AgNHor/pykrige) (`0.1.0` live, `0.2.0` release prepared), verified green on GitHub Actions CI ([Run `52284728088`](https://github.com/AgNHor/moonbit-pykrige/actions/runs/52284728088)).
 
 ## Core Capabilities
 
@@ -17,12 +17,12 @@ Clean-room pure **MoonBit 1.0** (`moonc >= 1.0.0-rc1`) port of **`GeoStat-Framew
    - 3D sequential X → Y → Z CCW rotations + Y/Z stretching (`scaling_y`, `scaling_z`).
 4. **2D & 3D Ordinary & Universal Kriging Solvers (`kriging2d.mbt`, `kriging3d.mbt`)**:
    - `OrdinaryKriging2D`, `OrdinaryKriging3D`: pre-factored global pivoted **LU** (`O(N^2)` per target), symmetric Jacobi **Moore-Penrose pseudo-inverse** (`pseudo_inv=true`), and deterministic moving-neighborhood **k-NN** (`n_closest_points`).
-   - `UniversalKriging2D`, `UniversalKriging3D`: `Constant`, `RegionalLinear`, `RegionalQuadratic`, custom functional drift callbacks, and external drift (KED), with affine-invariant coordinate conditioning for large UTM domains.
+   - `UniversalKriging2D`, `UniversalKriging3D`: `Constant`, `RegionalLinear`, `RegionalQuadratic`, custom functional drift callbacks, and complete external drift (KED: `predict_point_external`, `predict_points_external`, `execute_grid_external`), with affine-invariant coordinate conditioning for large UTM domains.
    - `exact_values=true` exact interpolation at sample nodes vs `exact_values=false` nugget measurement-noise filtering.
-5. **Fail-Closed Parser, LOOCV, Audit Certificates & Snapshot Diff (`parser.mbt`, `audit.mbt`)**:
-   - Strict CSV / geo-table parser supporting UTF-8 BOM, CRLF/LF, Fortran `D`-exponents, `# UNIT: M|KM|CM|FT` physical unit normalization, and 1-based line diagnostics rejecting NaN/Inf, unknown units, unknown semantic directives, and coincident duplicates (`DuplicatePolicy::Reject` or `Average`).
-   - True Leave-One-Out Cross-Validation (`loocv_ok2d`, `loocv_uk2d`, `loocv_ok3d`, `loocv_uk3d`) returning RMSE, MAE, ME, $R^2$, and MSDR.
-   - Independent `KrigingAuditCertificate` (`audit_ok2d`, `audit_uk2d`, `audit_ok3d`, `audit_uk3d`) verifying unbiasedness ($\sum \lambda_i = 1$), Universal drift reproduction, exact sample interpolation, non-negative variance, and LOOCV quality gates, plus `diff_kriging_results` / `diff_grid_2d` / `diff_grid_3d`.
+5. **Fail-Closed Parser (UTF-8 / UTF-16 LE/BE BOM), LOOCV, Audit Certificates & Snapshot Diff (`parser.mbt`, `audit.mbt`)**:
+   - Pure MoonBit strict byte-stream decoder (`decode_strict_text_bytes`, `parse_table_2d_bytes`, `parse_table_3d_bytes`) supporting UTF-8 (with/without BOM) and **UTF-16 LE/BE BOM**, RFC-4180 double-quoted Excel/QGIS CSV fields, CRLF/LF, Fortran `D`-exponents, `# UNIT: M|KM|CM|FT` physical unit normalization, and 1-based line diagnostics rejecting malformed bytes, NaN/Inf, unknown units, mid-file/conflicting `# UNIT:` changes, unprojected geographic `# CRS: EPSG:4326`/`WGS84`, unknown semantic directives, and coincident duplicates (`DuplicatePolicy::Reject` or `Average`).
+   - True Leave-One-Out Cross-Validation (`loocv_ok2d`, `loocv_uk2d`, `loocv_ok3d`, `loocv_uk3d`) — natively supporting polynomial, custom, and external-drift (KED) models — returning RMSE, MAE, ME, $R^2$, and MSDR.
+   - Independent `KrigingAuditCertificate` (`audit_ok2d`, `audit_uk2d`, `audit_ok3d`, `audit_uk3d`) verifying unbiasedness ($\sum \lambda_i = 1$), Universal/KED drift reproduction, exact sample interpolation, non-negative variance, and LOOCV quality gates, plus `diff_kriging_results` / `diff_grid_2d` / `diff_grid_3d`.
 6. **Zero-Dependency SVG & Offline HTML5 Visualization (`viz.mbt`)**:
    - `render_variogram_svg`: experimental scatter (pair-count scaled) + smooth fitted curve + sill/range guides.
    - `render_kriging_2d_svg`: dual-panel Viridis prediction heatmap with **marching-squares iso-contours** + Magma uncertainty $\sigma(x, y)$ heatmap + station pins + certification badge.
@@ -30,7 +30,7 @@ Clean-room pure **MoonBit 1.0** (`moonc >= 1.0.0-rc1`) port of **`GeoStat-Framew
 
 ## Executable Public API Examples
 
-See [`README.mbt.md`](README.mbt.md) for 5 executable `mbt check` documentation tests compiled and executed by `moon test` across JS, Wasm-GC, and Native.
+See [`README.mbt.md`](README.mbt.md) for 6 executable `mbt check` documentation tests compiled and executed by `moon test` across JS, Wasm-GC, and Native.
 
 ## Runnable MoonBit Examples
 

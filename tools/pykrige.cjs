@@ -19,7 +19,7 @@ Usage:
   node tools/pykrige.cjs render-html [options] [<input.csv | -> | --stdin | --dataset <name>] [output.html]
 
 Options:
-  --stdin                    Read CSV table from standard input (strict UTF-8; BOM/CRLF supported)
+  --stdin                    Read CSV table from standard input (strict UTF-8 or UTF-16 LE/BE BOM; CRLF supported)
   --dataset <name>           Built-in benchmark (elevation_2d, anisotropic_vein_2d, linear_trend_2d,
                              pykrige_doc_2d, subsurface_3d)
   --dim <2|3>                Spatial dimension for variogram/loocv/audit (default: 2; auto 3 for subsurface_3d)
@@ -29,7 +29,8 @@ Options:
   --estimator <kind>         Variogram estimator: matheron or cressie-hawkins (default: matheron)
   --nlags <n>                Number of experimental variogram lag bins (default: 6)
   --weight / --no-weight     Enable/disable short-lag weighting during variogram fit (default: --weight)
-  --azimuth <deg>            Directional 2D variogram azimuth in degrees CCW from +X
+  --azimuth <deg>            Directional 2D/3D variogram azimuth in degrees CCW from +X
+  --dip <deg>                Directional 3D variogram dip angle in degrees (-90..90)
   --tolerance <deg>          Directional variogram half-angle tolerance in degrees (default: 22.5)
   --anisotropy-scaling <s>   2D anisotropy y-scaling factor (default: 1.0)
   --anisotropy-angle <deg>   2D anisotropy CCW rotation angle in degrees (default: 0.0)
@@ -77,14 +78,59 @@ function loadCore() {
   process.exit(2);
 }
 
-function decodeStrictUtf8(buf, label) {
+function decodeStrictText(buf, label) {
+  if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) {
+    if ((buf.length - 2) % 2 !== 0) {
+      console.error(`Invalid UTF-16 LE encoding in ${label}: odd byte length`);
+      process.exit(2);
+    }
+    const dec = new TextDecoder("utf-16le", { fatal: true, ignoreBOM: false });
+    try {
+      const txt = dec.decode(buf);
+      if (txt.includes("\u0000")) {
+        console.error(`Unexpected NUL code unit in UTF-16 LE input ${label}`);
+        process.exit(2);
+      }
+      return txt;
+    } catch (err) {
+      console.error(`Invalid UTF-16 LE encoding in ${label}: ${err.message}`);
+      process.exit(2);
+    }
+  }
+  if (buf.length >= 2 && buf[0] === 0xfe && buf[1] === 0xff) {
+    if ((buf.length - 2) % 2 !== 0) {
+      console.error(`Invalid UTF-16 BE encoding in ${label}: odd byte length`);
+      process.exit(2);
+    }
+    const dec = new TextDecoder("utf-16be", { fatal: true, ignoreBOM: false });
+    try {
+      const txt = dec.decode(buf);
+      if (txt.includes("\u0000")) {
+        console.error(`Unexpected NUL code unit in UTF-16 BE input ${label}`);
+        process.exit(2);
+      }
+      return txt;
+    } catch (err) {
+      console.error(`Invalid UTF-16 BE encoding in ${label}: ${err.message}`);
+      process.exit(2);
+    }
+  }
   const dec = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false });
   try {
-    return dec.decode(buf);
+    const txt = dec.decode(buf);
+    if (txt.includes("\u0000")) {
+      console.error(`Unexpected NUL byte in UTF-8 input ${label}`);
+      process.exit(2);
+    }
+    return txt;
   } catch (err) {
     console.error(`Invalid UTF-8 encoding in ${label}: ${err.message}`);
     process.exit(2);
   }
+}
+
+function decodeStrictUtf8(buf, label) {
+  return decodeStrictText(buf, label);
 }
 
 function readCsvInput(opts, core) {
@@ -255,6 +301,8 @@ function parseFlags(args) {
     weight: true,
     useAzimuth: false,
     azimuth: 0.0,
+    useDip: false,
+    dip: 0.0,
     tolerance: 22.5,
     anisoScaling: 1.0,
     anisoAngle: 0.0,
@@ -306,6 +354,9 @@ function parseFlags(args) {
     else if (tok === "--azimuth") {
       opts.useAzimuth = true;
       opts.azimuth = parseFloatOpt(tok, needVal(tok));
+    } else if (tok === "--dip") {
+      opts.useDip = true;
+      opts.dip = parseFloatOpt(tok, needVal(tok));
     } else if (tok === "--tolerance") opts.tolerance = parseFloatOpt(tok, needVal(tok));
     else if (tok === "--anisotropy-scaling") opts.anisoScaling = parseFloatOpt(tok, needVal(tok));
     else if (tok === "--anisotropy-angle") opts.anisoAngle = parseFloatOpt(tok, needVal(tok));
@@ -384,6 +435,11 @@ function main() {
         opts.anisoAy,
         opts.anisoAz,
         opts.weight,
+        opts.azimuth,
+        opts.useAzimuth,
+        opts.dip,
+        opts.useDip,
+        opts.tolerance,
         opts.duplicates
       );
     } else {

@@ -39,6 +39,8 @@ pub fn dataset_2d_by_name(String) -> Result[Array[Point2D], KrigingError]
 
 pub fn dataset_3d_by_name(String) -> Result[Array[Point3D], KrigingError]
 
+pub fn decode_strict_text_bytes(Bytes) -> Result[String, KrigingError]
+
 pub fn diff_grid_2d(Grid2DResult, Grid2DResult, tolerance? : Double) -> Result[SnapshotDiffResult, KrigingError]
 
 pub fn diff_grid_3d(Grid3DResult, Grid3DResult, tolerance? : Double) -> Result[SnapshotDiffResult, KrigingError]
@@ -85,13 +87,21 @@ pub fn lu_factorize(Array[Double], Int32) -> Result[LuFactor, KrigingError]
 
 pub fn lu_solve(LuFactor, Array[Double]) -> Result[Array[Double], KrigingError]
 
+pub fn parse_points_2d_bytes(Bytes, duplicate_policy? : DuplicatePolicy) -> Result[Array[Point2D], KrigingError]
+
 pub fn parse_points_2d_csv(String, duplicate_policy? : DuplicatePolicy) -> Result[Array[Point2D], KrigingError]
+
+pub fn parse_points_3d_bytes(Bytes, duplicate_policy? : DuplicatePolicy) -> Result[Array[Point3D], KrigingError]
 
 pub fn parse_points_3d_csv(String, duplicate_policy? : DuplicatePolicy) -> Result[Array[Point3D], KrigingError]
 
 pub fn parse_strict_f64(String, Int32, String) -> Result[Double, KrigingError]
 
+pub fn parse_table_2d_bytes(Bytes, duplicate_policy? : DuplicatePolicy) -> Result[ParsedTable2D, KrigingError]
+
 pub fn parse_table_2d_csv(String, duplicate_policy? : DuplicatePolicy) -> Result[ParsedTable2D, KrigingError]
+
+pub fn parse_table_3d_bytes(Bytes, duplicate_policy? : DuplicatePolicy) -> Result[ParsedTable3D, KrigingError]
 
 pub fn parse_table_3d_csv(String, duplicate_policy? : DuplicatePolicy) -> Result[ParsedTable3D, KrigingError]
 
@@ -468,6 +478,7 @@ pub struct UniversalKriging2D {
 pub fn UniversalKriging2D::drift_term_count(Self) -> Int32
 pub fn UniversalKriging2D::eval_drift(Self, Double, Double) -> Result[Array[Double], KrigingError]
 pub fn UniversalKriging2D::execute_grid(Self, Array[Double], Array[Double]) -> Result[Grid2DResult, KrigingError]
+pub fn UniversalKriging2D::execute_grid_external(Self, Array[Double], Array[Double], Array[Array[Double]]) -> Result[Grid2DResult, KrigingError]
 pub fn UniversalKriging2D::fit_result(Self) -> VariogramFitResult?
 pub fn UniversalKriging2D::model(Self) -> VariogramModel
 pub fn UniversalKriging2D::new(Array[Point2D], drift? : DriftKind, variogram_kind? : VariogramModelKind, variogram_model? : VariogramModel?, nlags? : Int32, weight? : Bool, estimator? : VariogramEstimator, anisotropy? : Anisotropy2D, exact_values? : Bool, pseudo_inv? : Bool, pseudo_inv_eps? : Double, n_closest_points? : Int32?, duplicate_policy? : DuplicatePolicy) -> Result[Self, KrigingError]
@@ -477,7 +488,9 @@ pub fn UniversalKriging2D::points(Self) -> Array[Point2D]
 pub fn UniversalKriging2D::predict_detail(Self, Double, Double) -> Result[PointPredictionDetail, KrigingError]
 pub fn UniversalKriging2D::predict_detail_external(Self, Double, Double, Array[Double]) -> Result[PointPredictionDetail, KrigingError]
 pub fn UniversalKriging2D::predict_point(Self, Double, Double) -> Result[(Double, Double), KrigingError]
+pub fn UniversalKriging2D::predict_point_external(Self, Double, Double, Array[Double]) -> Result[(Double, Double), KrigingError]
 pub fn UniversalKriging2D::predict_points(Self, Array[Query2D]) -> Result[KrigingResult, KrigingError]
+pub fn UniversalKriging2D::predict_points_external(Self, Array[Query2D], Array[Array[Double]]) -> Result[KrigingResult, KrigingError]
 pub fn UniversalKriging2D::sample_count(Self) -> Int32
 
 pub struct UniversalKriging3D {
@@ -502,6 +515,7 @@ pub struct UniversalKriging3D {
 pub fn UniversalKriging3D::drift_term_count(Self) -> Int32
 pub fn UniversalKriging3D::eval_drift(Self, Double, Double, Double) -> Result[Array[Double], KrigingError]
 pub fn UniversalKriging3D::execute_grid(Self, Array[Double], Array[Double], Array[Double]) -> Result[Grid3DResult, KrigingError]
+pub fn UniversalKriging3D::execute_grid_external(Self, Array[Double], Array[Double], Array[Double], Array[Array[Double]]) -> Result[Grid3DResult, KrigingError]
 pub fn UniversalKriging3D::fit_result(Self) -> VariogramFitResult?
 pub fn UniversalKriging3D::model(Self) -> VariogramModel
 pub fn UniversalKriging3D::new(Array[Point3D], drift? : DriftKind, variogram_kind? : VariogramModelKind, variogram_model? : VariogramModel?, nlags? : Int32, weight? : Bool, estimator? : VariogramEstimator, anisotropy? : Anisotropy3D, exact_values? : Bool, pseudo_inv? : Bool, pseudo_inv_eps? : Double, n_closest_points? : Int32?, duplicate_policy? : DuplicatePolicy) -> Result[Self, KrigingError]
@@ -511,7 +525,9 @@ pub fn UniversalKriging3D::points(Self) -> Array[Point3D]
 pub fn UniversalKriging3D::predict_detail(Self, Double, Double, Double) -> Result[PointPredictionDetail, KrigingError]
 pub fn UniversalKriging3D::predict_detail_external(Self, Double, Double, Double, Array[Double]) -> Result[PointPredictionDetail, KrigingError]
 pub fn UniversalKriging3D::predict_point(Self, Double, Double, Double) -> Result[(Double, Double), KrigingError]
+pub fn UniversalKriging3D::predict_point_external(Self, Double, Double, Double, Array[Double]) -> Result[(Double, Double), KrigingError]
 pub fn UniversalKriging3D::predict_points(Self, Array[Query3D]) -> Result[KrigingResult, KrigingError]
+pub fn UniversalKriging3D::predict_points_external(Self, Array[Query3D], Array[Array[Double]]) -> Result[KrigingResult, KrigingError]
 pub fn UniversalKriging3D::sample_count(Self) -> Int32
 
 #derive(Eq, @debug.Debug, @json.ToJson)

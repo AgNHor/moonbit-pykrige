@@ -279,4 +279,113 @@ fn main {
     "unit_ft": ToJson::to_json([zft, sft]),
   }
   println(rec_var.stringify())
+
+  // 13: 2D & 3D Kriging with External Drift (KED) + native LOOCV & Audit Certificates
+  let ext2_samp : Array[Double] = Array::makei(elev.length(), fn(i) {
+    0.04 * elev[i].x - 0.02 * elev[i].y
+  })
+  let ext2_q : Array[Array[Double]] = Array::makei(q2_elev.length(), fn(i) {
+    [0.04 * q2_elev[i].x - 0.02 * q2_elev[i].y]
+  })
+  let ked2 = @pykrige.UniversalKriging2D::new_with_external_drift(
+    elev,
+    [ext2_samp],
+    variogram_model=Some(elev_mod),
+  ).unwrap()
+  let res_ked2 = ked2.predict_points_external(q2_elev, ext2_q).unwrap()
+  let cv_ked2 = @pykrige.loocv_uk2d(ked2).unwrap()
+  let cert_ked2 = @pykrige.audit_uk2d(ked2).unwrap()
+
+  let ext3_samp : Array[Double] = Array::makei(sub3.length(), fn(i) {
+    0.05 * sub3[i].x + 0.12 * sub3[i].z
+  })
+  let ext3_q : Array[Array[Double]] = Array::makei(q3.length(), fn(i) {
+    [0.05 * q3[i].x + 0.12 * q3[i].z]
+  })
+  let ked3 = @pykrige.UniversalKriging3D::new_with_external_drift(
+    sub3,
+    [ext3_samp],
+    variogram_model=Some(mod3),
+  ).unwrap()
+  let res_ked3 = ked3.predict_points_external(q3, ext3_q).unwrap()
+  let cv_ked3 = @pykrige.loocv_uk3d(ked3).unwrap()
+  let cert_ked3 = @pykrige.audit_uk3d(ked3).unwrap()
+
+  let rec_ked : Json = {
+    "case": ToJson::to_json("ked_2d_and_3d"),
+    "kind": ToJson::to_json("ked"),
+    "model2": ToJson::to_json(elev_mod),
+    "model3": ToJson::to_json(mod3),
+    "ked2_predictions": ToJson::to_json(res_ked2.predictions),
+    "ked2_variances": ToJson::to_json(res_ked2.variances),
+    "ked2_loocv": ToJson::to_json(cv_ked2),
+    "ked2_certified": ToJson::to_json(cert_ked2.certified),
+    "ked3_predictions": ToJson::to_json(res_ked3.predictions),
+    "ked3_variances": ToJson::to_json(res_ked3.variances),
+    "ked3_loocv": ToJson::to_json(cv_ked3),
+    "ked3_certified": ToJson::to_json(cert_ked3.certified),
+  }
+  println(rec_ked.stringify())
+
+  // 14: 3D non-exact + 3D pseudo_inv + UTF-16 LE BOM quoted-CSV invariance + 3D directional variogram
+  let mod3_nug = @pykrige.VariogramModel::spherical(
+    psill=45.0,
+    range=55.0,
+    nugget=2.5,
+  ).unwrap()
+  let ok3_ne = @pykrige.OrdinaryKriging3D::new(
+    sub3,
+    variogram_model=Some(mod3_nug),
+    exact_values=false,
+  ).unwrap()
+  let ok3_pi = @pykrige.OrdinaryKriging3D::new(
+    sub3,
+    variogram_model=Some(mod3),
+    pseudo_inv=true,
+  ).unwrap()
+  let r_ok3_ne = ok3_ne.predict_points(q3).unwrap()
+  let r_ok3_pi = ok3_pi.predict_points(q3).unwrap()
+
+  // Encode KM CSV with UTF-16 LE BOM and verify 0-drift parity against M baseline
+  let csv_km_txt = @pykrige.format_points_2d_csv(elev, coord_unit=Kilometers)
+  let u16le : FixedArray[Byte] = FixedArray::make(
+    2 + csv_km_txt.length() * 2,
+    b'\x00',
+  )
+  u16le[0] = b'\xFF'
+  u16le[1] = b'\xFE'
+  for i in 0..<csv_km_txt.length() {
+    let cu = csv_km_txt[i].to_int()
+    u16le[2 + i * 2] = (cu & 0xFF).to_byte()
+    u16le[2 + i * 2 + 1] = ((cu >> 8) & 0xFF).to_byte()
+  }
+  let p_u16 = @pykrige.parse_points_2d_bytes(Bytes::from_array(u16le)).unwrap()
+  let ok_u16 = @pykrige.OrdinaryKriging2D::new(
+    p_u16,
+    variogram_model=Some(elev_mod),
+  ).unwrap()
+  let (zu16, su16) = ok_u16.predict_point(42.0, 58.0).unwrap()
+  let exp3_vert = @pykrige.experimental_variogram_3d(
+    sub3,
+    nlags=4,
+    estimator=Matheron,
+    azimuth_deg=Some(0.0),
+    dip_deg=Some(90.0),
+    tolerance_deg=25.0,
+  ).unwrap()
+
+  let rec_ext3 : Json = {
+    "case": ToJson::to_json("krige3d_non_exact_pinv_utf16_dir3d"),
+    "kind": ToJson::to_json("krige3d_extra"),
+    "model3_nug": ToJson::to_json(mod3_nug),
+    "model3": ToJson::to_json(mod3),
+    "ok3_ne_predictions": ToJson::to_json(r_ok3_ne.predictions),
+    "ok3_ne_variances": ToJson::to_json(r_ok3_ne.variances),
+    "ok3_pi_predictions": ToJson::to_json(r_ok3_pi.predictions),
+    "ok3_pi_variances": ToJson::to_json(r_ok3_pi.variances),
+    "unit_m": ToJson::to_json([zm, sm]),
+    "unit_utf16le_km": ToJson::to_json([zu16, su16]),
+    "exp3_vertical": ToJson::to_json(exp3_vert),
+  }
+  println(rec_ext3.stringify())
 }

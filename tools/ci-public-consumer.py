@@ -72,6 +72,7 @@ def main() -> int:
             assert payload["ok2d_certified"] is True
             assert payload["uk2d_certified"] is True
             assert payload["ok3d_certified"] is True
+            assert payload["ked2d_certified"] is True
             assert payload["grid_cells"] == 144
             assert payload["svg_bytes"] > 2000
             assert payload["html_bytes"] > 5000
@@ -89,6 +90,7 @@ def main() -> int:
                 "ok2d_certified",
                 "uk2d_certified",
                 "ok3d_certified",
+                "ked2d_certified",
                 "ok2d_sha256",
                 "grid_cells",
             ):

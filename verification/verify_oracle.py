@@ -117,6 +117,8 @@ def oracle_krige(
     params: list[float],
     *,
     drift: str = "constant",
+    external_samples: np.ndarray | None = None,
+    external_queries: np.ndarray | None = None,
     exact_values: bool = True,
     pseudo_inv: bool = False,
     n_closest: int | None = None,
@@ -135,9 +137,13 @@ def oracle_krige(
         adj_c = coords.copy()
         adj_q = queries.copy()
 
-    basis_fn = drift_basis_2d if dim_sp == 2 else drift_basis_3d
-    X_all = basis_fn(coords, drift)
-    X_q = basis_fn(queries, drift)
+    if external_samples is not None and external_queries is not None:
+        X_all = np.column_stack([np.ones(coords.shape[0]), external_samples])
+        X_q = np.column_stack([np.ones(queries.shape[0]), external_queries])
+    else:
+        basis_fn = drift_basis_2d if dim_sp == 2 else drift_basis_3d
+        X_all = basis_fn(coords, drift)
+        X_q = basis_fn(queries, drift)
     m = X_all.shape[1]
     n = coords.shape[0]
 
@@ -191,13 +197,25 @@ def oracle_krige(
     return preds, variances
 
 
-def oracle_loocv(coords, values, kind, params, **kwargs):
+def oracle_loocv(coords, values, kind, params, external_samples=None, **kwargs):
     n = coords.shape[0]
     preds = np.zeros(n)
     variances = np.zeros(n)
     for i in range(n):
         mask = np.arange(n) != i
-        p, v = oracle_krige(coords[mask], values[mask], coords[i : i + 1], kind, params, **kwargs)
+        if external_samples is not None:
+            p, v = oracle_krige(
+                coords[mask],
+                values[mask],
+                coords[i : i + 1],
+                kind,
+                params,
+                external_samples=external_samples[mask],
+                external_queries=external_samples[i : i + 1],
+                **kwargs,
+            )
+        else:
+            p, v = oracle_krige(coords[mask], values[mask], coords[i : i + 1], kind, params, **kwargs)
         preds[i] = p[0]
         variances[i] = v[0]
     err = preds - values
@@ -208,6 +226,37 @@ def oracle_loocv(coords, values, kind, params, **kwargs):
     r2 = 1.0 - float(np.sum(err ** 2)) / sst
     msdr = float(np.mean((err ** 2) / variances))
     return {"rmse": rmse, "mae": mae, "me": me, "r_squared": r2, "msdr": msdr}
+
+
+def oracle_experimental_3d_dir(
+    coords: np.ndarray, values: np.ndarray, nlags: int, az_deg: float, dip_deg: float, tol_deg: float
+):
+    az_r, dip_r = math.radians(az_deg), math.radians(dip_deg)
+    u = np.array([math.cos(dip_r) * math.cos(az_r), math.cos(dip_r) * math.sin(az_r), math.sin(dip_r)])
+    cos_tol = math.cos(math.radians(tol_deg))
+    n = coords.shape[0]
+    dists, dzs = [], []
+    for i in range(n):
+        for j in range(i + 1, n):
+            vec = coords[j] - coords[i]
+            d = float(np.linalg.norm(vec))
+            if d > 0.0 and abs(float(np.dot(vec, u)) / d) >= cos_tol:
+                dists.append(d)
+                dzs.append(abs(float(values[j] - values[i])))
+    dists = np.array(dists)
+    dzs = np.array(dzs)
+    dmax = float(np.max(dists))
+    bw = dmax / nlags
+    lags, gam, cnts = [], [], []
+    for b in range(nlags):
+        bins = np.minimum(nlags - 1, np.floor(dists / bw).astype(int))
+        idx = np.where((dists > 0.0) & (bins == b))[0]
+        if len(idx) == 0:
+            continue
+        lags.append(float(np.mean(dists[idx])))
+        cnts.append(int(len(idx)))
+        gam.append(float(0.5 * np.mean(dzs[idx] ** 2)))
+    return np.array(lags), np.array(gam), cnts
 
 
 def oracle_experimental_2d(coords: np.ndarray, values: np.ndarray, nlags: int, estimator: str):
@@ -491,6 +540,54 @@ def main() -> int:
     assert err_v < 1e-12 and err_u < 1e-11, (err_v, err_u)
     max_oracle_err = max(max_oracle_err, err_v, err_u)
     print(f"  PASS {'variogram_and_unit_invariance':28s} | vario={err_v:.3e}, unit_drift={err_u:.3e}")
+
+    # Case 13: 2D & 3D Kriging with External Drift (KED) + native LOOCV
+    r = recs["ked_2d_and_3d"]
+    assert r["ked2_certified"] is True and r["ked3_certified"] is True
+    ext2_s = (0.04 * elev_c[:, 0] - 0.02 * elev_c[:, 1])[:, None]
+    ext2_q = (0.04 * q2_elev[:, 0] - 0.02 * q2_elev[:, 1])[:, None]
+    pk2, vk2 = oracle_krige(
+        elev_c, elev_v, q2_elev, "Spherical", r["model2"]["params"],
+        external_samples=ext2_s, external_queries=ext2_q,
+    )
+    cv_k2 = oracle_loocv(elev_c, elev_v, "Spherical", r["model2"]["params"], external_samples=ext2_s)
+    ext3_s = (0.05 * sub3_c[:, 0] + 0.12 * sub3_c[:, 2])[:, None]
+    ext3_q = (0.05 * q3[:, 0] + 0.12 * q3[:, 2])[:, None]
+    pk3, vk3 = oracle_krige(
+        sub3_c, sub3_v, q3, "Spherical", r["model3"]["params"],
+        external_samples=ext3_s, external_queries=ext3_q,
+    )
+    cv_k3 = oracle_loocv(sub3_c, sub3_v, "Spherical", r["model3"]["params"], external_samples=ext3_s)
+    err_ked = max(
+        max_arr_diff(r["ked2_predictions"], pk2),
+        max_arr_diff(r["ked2_variances"], vk2),
+        max(abs(r["ked2_loocv"][k] - cv_k2[k]) for k in ("rmse", "mae", "me", "r_squared", "msdr")),
+        max_arr_diff(r["ked3_predictions"], pk3),
+        max_arr_diff(r["ked3_variances"], vk3),
+        max(abs(r["ked3_loocv"][k] - cv_k3[k]) for k in ("rmse", "mae", "me", "r_squared", "msdr")),
+    )
+    assert err_ked < 1e-11, f"KED oracle mismatch: {err_ked}"
+    max_oracle_err = max(max_oracle_err, err_ked)
+    print(f"  PASS {'ked_2d_and_3d':28s} | max oracle err = {err_ked:.3e}")
+
+    # Case 14: 3D non-exact + 3D pinv + UTF-16 LE BOM invariance + 3D directional variogram
+    r = recs["krige3d_non_exact_pinv_utf16_dir3d"]
+    p3_ne, v3_ne = oracle_krige(sub3_c, sub3_v, q3, "Spherical", r["model3_nug"]["params"], exact_values=False)
+    p3_pi, v3_pi = oracle_krige(sub3_c, sub3_v, q3, "Spherical", r["model3"]["params"], pseudo_inv=True)
+    l3d, g3d, c3d = oracle_experimental_3d_dir(sub3_c, sub3_v, 4, 0.0, 90.0, 25.0)
+    assert r["exp3_vertical"]["pair_counts"] == c3d
+    err_3x = max(
+        max_arr_diff(r["ok3_ne_predictions"], p3_ne),
+        max_arr_diff(r["ok3_ne_variances"], v3_ne),
+        max_arr_diff(r["ok3_pi_predictions"], p3_pi),
+        max_arr_diff(r["ok3_pi_variances"], v3_pi),
+        max_arr_diff(r["unit_m"], r["unit_utf16le_km"]),
+        max_arr_diff(r["exp3_vertical"]["lags"], l3d),
+        max_arr_diff(r["exp3_vertical"]["semivariance"], g3d),
+    )
+    assert err_3x < 1e-10, f"3D extra oracle mismatch: {err_3x}"
+    max_oracle_err = max(max_oracle_err, err_3x)
+    print(f"  PASS {'krige3d_non_exact_pinv_utf16':28s} | max oracle err = {err_3x:.3e}")
 
     print(
         f"PASS Independent NumPy/SciPy oracle verified ALL scenarios! "

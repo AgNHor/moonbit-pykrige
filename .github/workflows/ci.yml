@@ -63,12 +63,12 @@ jobs:
       - name: Run 3-backend release performance benchmark
         run: python3 tools/bench_perf.py
 
-      - name: Verify Mooncakes package archive and 9 adversarial mutants
+      - name: Verify Mooncakes package archive and 10 adversarial mutants
         run: |
           moon package --list
           python3 tools/ci-package.py
 
-      - name: Verify Node.js CLI consumer contracts (28 checks)
+      - name: Verify Node.js CLI consumer contracts (32 checks)
         run: python3 tools/ci-consumers.py
 
       - name: Verify standalone external public-package consumer on 3 backends

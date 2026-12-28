@@ -159,6 +159,7 @@ def main() -> int:
         exact_values=True,
     )
     z3, ss3 = ok3.execute("points", q3[:, 0], q3[:, 1], q3[:, 2])
+    z3k, ss3k = ok3.execute("points", q3[:, 0], q3[:, 1], q3[:, 2], n_closest_points=10, backend="loop")
     uk3 = UniversalKriging3D(
         sub3_c[:, 0], sub3_c[:, 1], sub3_c[:, 2], sub3_v,
         variogram_model="spherical",
@@ -170,12 +171,75 @@ def main() -> int:
     err = max(
         max_arr_diff(r["ok3_predictions"], np.asarray(z3)),
         max_arr_diff(r["ok3_variances"], np.asarray(ss3)),
+        max_arr_diff(r["ok3_knn_predictions"], np.asarray(z3k)),
+        max_arr_diff(r["ok3_knn_variances"], np.asarray(ss3k)),
         max_arr_diff(r["uk3_lin_predictions"], np.asarray(zu3)),
         max_arr_diff(r["uk3_lin_variances"], np.asarray(ssu3)),
     )
     assert err < 1e-10, f"Upstream PyKrige mismatch on 3D OK/UK: {err}"
     max_err = max(max_err, err)
-    print(f"  PASS vs upstream PyKrige {'kriging_3d_ok_uk':26s} | max err = {err:.3e}")
+    print(f"  PASS vs upstream PyKrige {'kriging_3d_ok_uk_knn':26s} | max err = {err:.3e}")
+
+    # 12: 2D & 3D Kriging with External Drift (KED via PyKrige drift_terms=["specified"])
+    r = recs["ked_2d_and_3d"]
+    ext2_s = 0.04 * elev_c[:, 0] - 0.02 * elev_c[:, 1]
+    ext2_q = 0.04 * q2_elev[:, 0] - 0.02 * q2_elev[:, 1]
+    ked2 = UniversalKriging(
+        elev_c[:, 0], elev_c[:, 1], elev_v,
+        variogram_model="spherical",
+        variogram_parameters=params_dict("Spherical", r["model2"]["params"]),
+        drift_terms=["specified"],
+        specified_drift=[ext2_s],
+        exact_values=True,
+    )
+    zk2, ssk2 = ked2.execute("points", q2_elev[:, 0], q2_elev[:, 1], specified_drift_arrays=[ext2_q])
+    ext3_s = 0.05 * sub3_c[:, 0] + 0.12 * sub3_c[:, 2]
+    ext3_q = 0.05 * q3[:, 0] + 0.12 * q3[:, 2]
+    ked3 = UniversalKriging3D(
+        sub3_c[:, 0], sub3_c[:, 1], sub3_c[:, 2], sub3_v,
+        variogram_model="spherical",
+        variogram_parameters=params_dict("Spherical", r["model3"]["params"]),
+        drift_terms=["specified"],
+        specified_drift=[ext3_s],
+        exact_values=True,
+    )
+    zk3, ssk3 = ked3.execute("points", q3[:, 0], q3[:, 1], q3[:, 2], specified_drift_arrays=[ext3_q])
+    err = max(
+        max_arr_diff(r["ked2_predictions"], np.asarray(zk2)),
+        max_arr_diff(r["ked2_variances"], np.asarray(ssk2)),
+        max_arr_diff(r["ked3_predictions"], np.asarray(zk3)),
+        max_arr_diff(r["ked3_variances"], np.asarray(ssk3)),
+    )
+    assert err < 1e-10, f"Upstream PyKrige mismatch on 2D/3D KED: {err}"
+    max_err = max(max_err, err)
+    print(f"  PASS vs upstream PyKrige {'ked_2d_and_3d':26s} | max err = {err:.3e}")
+
+    # 13: 3D exact_values=False & 3D pseudo_inv=True
+    r = recs["krige3d_non_exact_pinv_utf16_dir3d"]
+    ok3_ne = OrdinaryKriging3D(
+        sub3_c[:, 0], sub3_c[:, 1], sub3_c[:, 2], sub3_v,
+        variogram_model="spherical",
+        variogram_parameters=params_dict("Spherical", r["model3_nug"]["params"]),
+        exact_values=False,
+    )
+    z3ne, ss3ne = ok3_ne.execute("points", q3[:, 0], q3[:, 1], q3[:, 2])
+    ok3_pi = OrdinaryKriging3D(
+        sub3_c[:, 0], sub3_c[:, 1], sub3_c[:, 2], sub3_v,
+        variogram_model="spherical",
+        variogram_parameters=params_dict("Spherical", r["model3"]["params"]),
+        exact_values=True,
+        pseudo_inv=True,
+    )
+    z3pi, ss3pi = ok3_pi.execute("points", q3[:, 0], q3[:, 1], q3[:, 2])
+    err = max(
+        max_arr_diff(r["ok3_ne_predictions"], np.asarray(z3ne)),
+        max_arr_diff(r["ok3_ne_variances"], np.asarray(ss3ne)),
+        max_arr_diff(r["ok3_pi_predictions"], np.asarray(z3pi)),
+        max_arr_diff(r["ok3_pi_variances"], np.asarray(ss3pi)),
+    )
+    assert err < 1e-9, f"Upstream PyKrige mismatch on 3D non-exact/pinv: {err}"
+    max_err = max(max_err, err)
+    print(f"  PASS vs upstream PyKrige {'ok3_non_exact_and_pinv':26s} | max err = {err:.3e}")
 
     print(f"PASS Upstream GeoStat-Framework/PyKrige direct verification passed! max_err={max_err:.3e}")
     return 0

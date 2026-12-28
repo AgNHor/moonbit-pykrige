@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Subprocess contract test suite for `tools/pykrige.cjs` (28 contract checks)."""
+"""Subprocess contract test suite for `tools/pykrige.cjs` (32 contract checks)."""
 
 from __future__ import annotations
 
@@ -330,6 +330,59 @@ def main() -> int:
         j = json.loads(p.stdout.decode("utf-8"))
         assert j["ok"] is True and j["audit"]["exact_values"] is False
         ok("audit --no-exact non-exact mode executes cleanly")
+
+        # 29. UTF-16 LE BOM + CRLF + Excel-quoted CSV + # UNIT: KM matches UTF-8 M baseline < 1e-10
+        quoted_km_rows = ['# CRS: EPSG:32650', '# UNIT: KM', '"x","y","value"']
+        for ln in elev_lines:
+            if not ln or ln.startswith("#") or ln.startswith("x,"):
+                continue
+            xs, ys, vs = ln.split(",")
+            quoted_km_rows.append(f'"{float(xs)/1000.0:.12g}","{float(ys)/1000.0:.12g}","{vs}"')
+        utf16le_km = ("\r\n".join(quoted_km_rows) + "\r\n").encode("utf-16")
+        u16_snap = tmp / "cand_utf16le_km.json"
+        p = run_cli(
+            [
+                "krige2d", "--stdin", "--model", "spherical",
+                "--nx", "6", "--ny", "5", "--out", str(u16_snap),
+            ],
+            stdin_bytes=utf16le_km,
+        )
+        assert p.returncode == 0, p.stderr.decode()
+        p_diff = run_cli(["diff", "--tol", "1e-9", str(base_snap), str(u16_snap)])
+        assert p_diff.returncode == 0, p_diff.stderr.decode()
+        j_diff = json.loads(p_diff.stdout.decode("utf-8"))
+        assert j_diff["diff"]["passed"] is True and j_diff["diff"]["max_pred_abs_diff"] < 1e-10
+        ok("UTF-16 LE BOM + Excel-quoted KM CSV matches UTF-8 M baseline < 1e-10")
+
+        # 30. Truncated UTF-16 LE BOM & invalid raw UTF-8 rejected -> exit 2
+        p_u16_bad = run_cli(["krige2d", "--stdin"], stdin_bytes=b"\xff\xfe\x30")
+        p_u8_bad = run_cli(["krige2d", "--stdin"], stdin_bytes=b"\x80\x81\xff\xc0\xaf")
+        assert p_u16_bad.returncode == 2 and p_u8_bad.returncode == 2
+        ok("truncated UTF-16 LE BOM and invalid UTF-8 bytes rejected -> exit 2")
+
+        # 31. Geographic degree CRS (# CRS: EPSG:4326) & mid-file # UNIT rejected -> exit 2 ParseError
+        p_crs = run_cli(
+            ["krige2d", "--stdin"],
+            stdin_bytes=b"# CRS: EPSG:4326\nx,y,value\n120.1,30.2,10\n120.2,30.3,12\n",
+        )
+        p_mid = run_cli(
+            ["krige2d", "--stdin"],
+            stdin_bytes=b"x,y,value\n0,0,1\n# UNIT: KM\n1,1,2\n",
+        )
+        assert p_crs.returncode == 2 and "ParseError" in p_crs.stdout.decode("utf-8")
+        assert p_mid.returncode == 2 and "ParseError" in p_mid.stdout.decode("utf-8")
+        ok("geographic CRS EPSG:4326 and mid-file # UNIT rejected -> exit 2 ParseError")
+
+        # 32. 3D directional variogram (--dim 3 --azimuth 0 --dip 90 --tolerance 25)
+        p_dir3 = run_cli([
+            "variogram", "--dataset", "subsurface_3d", "--dim", "3",
+            "--azimuth", "0", "--dip", "90", "--tolerance", "25", "--nlags", "4",
+        ])
+        assert p_dir3.returncode == 0, p_dir3.stderr.decode()
+        j_dir3 = json.loads(p_dir3.stdout.decode("utf-8"))
+        assert j_dir3["ok"] is True and j_dir3["dimension"] == 3
+        assert j_dir3["fit"]["experimental"]["dip_deg"] == 90.0
+        ok("variogram 3D directional (--azimuth 0 --dip 90 --tolerance 25)")
 
     print(f"PASS All {passed} Node.js CLI consumer contract checks verified!")
     return 0

@@ -962,7 +962,7 @@ pub fn UniversalKriging3D::eval_drift(
   if self.has_external {
     return Err(
       InvalidInput(
-        "External drift model requires predict_detail_external(x, y, z, external_values)",
+        "External drift model requires predict_point_external / predict_detail_external",
       ),
     )
   }
@@ -1017,6 +1017,116 @@ pub fn UniversalKriging3D::predict_detail_external(
     dv[i + 1] = external_values[i]
   }
   self.solve_with_drift_vec(x, y, z, dv)
+}
+
+///|
+/// Predict `(z_star, kriging_variance)` for a 3D external-drift (KED) model.
+pub fn UniversalKriging3D::predict_point_external(
+  self : UniversalKriging3D,
+  x : Double,
+  y : Double,
+  z : Double,
+  external_values : Array[Double],
+) -> Result[(Double, Double), KrigingError] {
+  match self.predict_detail_external(x, y, z, external_values) {
+    Err(e) => Err(e)
+    Ok(d) => Ok((d.prediction, d.variance))
+  }
+}
+
+///|
+/// Predict values and kriging variances for an array of 3D KED query points and per-query covariates.
+pub fn UniversalKriging3D::predict_points_external(
+  self : UniversalKriging3D,
+  queries : Array[Query3D],
+  external_targets : Array[Array[Double]],
+) -> Result[KrigingResult, KrigingError] {
+  let m = queries.length()
+  if external_targets.length() != m {
+    return Err(
+      InvalidInput(
+        "External drift target rows length must match 3D queries length",
+      ),
+    )
+  }
+  let preds : Array[Double] = Array::make(m, 0.0)
+  let vars : Array[Double] = Array::make(m, 0.0)
+  for i in 0..<m {
+    match
+      self.predict_detail_external(
+        queries[i].x,
+        queries[i].y,
+        queries[i].z,
+        external_targets[i],
+      ) {
+      Err(e) => return Err(e)
+      Ok(d) => {
+        preds[i] = d.prediction
+        vars[i] = d.variance
+      }
+    }
+  }
+  Ok({ predictions: preds, variances: vars, })
+}
+
+///|
+/// Evaluate 3D Universal Kriging with External Drift (KED) over a regular `nz x ny x nx` volume
+/// using row-major per-voxel covariate vectors (`external_grid.length() == nx * ny * nz`).
+pub fn UniversalKriging3D::execute_grid_external(
+  self : UniversalKriging3D,
+  xs : Array[Double],
+  ys : Array[Double],
+  zs : Array[Double],
+  external_grid : Array[Array[Double]],
+) -> Result[Grid3DResult, KrigingError] {
+  let nx = xs.length()
+  let ny = ys.length()
+  let nz = zs.length()
+  if nx == 0 || ny == 0 || nz == 0 {
+    return Err(InvalidInput("3D grid axes xs, ys, zs must be non-empty"))
+  }
+  let total = nx * ny * nz
+  if external_grid.length() != total {
+    return Err(
+      InvalidInput(
+        "3D external drift grid length must equal nx * ny * nz (" +
+        total.to_string() +
+        ")",
+      ),
+    )
+  }
+  let z_out : Array[Double] = Array::make(total, 0.0)
+  let ss_out : Array[Double] = Array::make(total, 0.0)
+  for iz in 0..<nz {
+    for iy in 0..<ny {
+      for ix in 0..<nx {
+        let idx = (iz * ny + iy) * nx + ix
+        match
+          self.predict_detail_external(
+            xs[ix],
+            ys[iy],
+            zs[iz],
+            external_grid[idx],
+          ) {
+          Err(e) => return Err(e)
+          Ok(d) => {
+            z_out[idx] = d.prediction
+            ss_out[idx] = d.variance
+          }
+        }
+      }
+    }
+  }
+  Ok({
+    xs: xs.copy(),
+    ys: ys.copy(),
+    zs: zs.copy(),
+    nx,
+    ny,
+    nz,
+    z: z_out,
+    ss: ss_out,
+  })
 }
 
 ///|

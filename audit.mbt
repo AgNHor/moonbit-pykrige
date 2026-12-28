@@ -123,7 +123,7 @@ pub fn loocv_ok2d(ok : OrdinaryKriging2D) -> Result[LoocvResult, KrigingError] {
 
 ///|
 /// Leave-One-Out Cross-Validation (LOOCV) for a 2D Universal Kriging solver
-/// (supports polynomial and custom functional drift).
+/// (supports polynomial, custom functional, and external drift KED).
 pub fn loocv_uk2d(uk : UniversalKriging2D) -> Result[LoocvResult, KrigingError] {
   let n = uk.points.length()
   let min_req = uk.drift_count + 2
@@ -145,8 +145,45 @@ pub fn loocv_uk2d(uk : UniversalKriging2D) -> Result[LoocvResult, KrigingError] 
       Some(k) => Some(if k < sub.length() { k } else { sub.length() })
       None => None
     }
-    let sub_uk = if uk.custom_fns.is_empty() {
+    let (p, v) = if uk.has_external {
+      let ext_cols_n = uk.drift_count - 1
+      let sub_cols : Array[Array[Double]] = Array::makei(ext_cols_n, fn(c) {
+        let col : Array[Double] = []
+        for j in 0..<n {
+          if j != i {
+            col.push(uk.sample_drift[j][c + 1])
+          }
+        }
+        col
+      })
+      let target_ext : Array[Double] = Array::makei(ext_cols_n, fn(c) {
+        uk.sample_drift[i][c + 1]
+      })
+      let sub_uk = match
+        UniversalKriging2D::new_with_external_drift(
+          sub,
+          sub_cols,
+          variogram_model=Some(uk.model),
+          anisotropy=uk.anisotropy,
+          exact_values=uk.exact_values,
+          pseudo_inv=uk.pseudo_inv,
+          pseudo_inv_eps=uk.pseudo_inv_eps,
+          n_closest_points=sub_knn,
+        ) {
+        Err(e) => return Err(e)
+        Ok(m) => m
+      }
       match
+        sub_uk.predict_point_external(
+          uk.points[i].x,
+          uk.points[i].y,
+          target_ext,
+        ) {
+        Err(e) => return Err(e)
+        Ok(res) => res
+      }
+    } else if uk.custom_fns.is_empty() {
+      let sub_uk = match
         UniversalKriging2D::new(
           sub,
           drift=uk.drift_kind,
@@ -160,8 +197,12 @@ pub fn loocv_uk2d(uk : UniversalKriging2D) -> Result[LoocvResult, KrigingError] 
         Err(e) => return Err(e)
         Ok(m) => m
       }
+      match sub_uk.predict_point(uk.points[i].x, uk.points[i].y) {
+        Err(e) => return Err(e)
+        Ok(res) => res
+      }
     } else {
-      match
+      let sub_uk = match
         UniversalKriging2D::new_with_custom_drift(
           sub,
           uk.custom_fns,
@@ -175,10 +216,10 @@ pub fn loocv_uk2d(uk : UniversalKriging2D) -> Result[LoocvResult, KrigingError] 
         Err(e) => return Err(e)
         Ok(m) => m
       }
-    }
-    let (p, v) = match sub_uk.predict_point(uk.points[i].x, uk.points[i].y) {
-      Err(e) => return Err(e)
-      Ok(res) => res
+      match sub_uk.predict_point(uk.points[i].x, uk.points[i].y) {
+        Err(e) => return Err(e)
+        Ok(res) => res
+      }
     }
     observed[i] = uk.points[i].value
     predicted[i] = p
@@ -235,7 +276,8 @@ pub fn loocv_ok3d(ok : OrdinaryKriging3D) -> Result[LoocvResult, KrigingError] {
 }
 
 ///|
-/// Leave-One-Out Cross-Validation (LOOCV) for a 3D Universal Kriging solver.
+/// Leave-One-Out Cross-Validation (LOOCV) for a 3D Universal Kriging solver
+/// (supports polynomial, custom functional, and external drift KED).
 pub fn loocv_uk3d(uk : UniversalKriging3D) -> Result[LoocvResult, KrigingError] {
   let n = uk.points.length()
   let min_req = uk.drift_count + 2
@@ -257,8 +299,46 @@ pub fn loocv_uk3d(uk : UniversalKriging3D) -> Result[LoocvResult, KrigingError] 
       Some(k) => Some(if k < sub.length() { k } else { sub.length() })
       None => None
     }
-    let sub_uk = if uk.custom_fns.is_empty() {
+    let (p, v) = if uk.has_external {
+      let ext_cols_n = uk.drift_count - 1
+      let sub_cols : Array[Array[Double]] = Array::makei(ext_cols_n, fn(c) {
+        let col : Array[Double] = []
+        for j in 0..<n {
+          if j != i {
+            col.push(uk.sample_drift[j][c + 1])
+          }
+        }
+        col
+      })
+      let target_ext : Array[Double] = Array::makei(ext_cols_n, fn(c) {
+        uk.sample_drift[i][c + 1]
+      })
+      let sub_uk = match
+        UniversalKriging3D::new_with_external_drift(
+          sub,
+          sub_cols,
+          variogram_model=Some(uk.model),
+          anisotropy=uk.anisotropy,
+          exact_values=uk.exact_values,
+          pseudo_inv=uk.pseudo_inv,
+          pseudo_inv_eps=uk.pseudo_inv_eps,
+          n_closest_points=sub_knn,
+        ) {
+        Err(e) => return Err(e)
+        Ok(m) => m
+      }
       match
+        sub_uk.predict_point_external(
+          uk.points[i].x,
+          uk.points[i].y,
+          uk.points[i].z,
+          target_ext,
+        ) {
+        Err(e) => return Err(e)
+        Ok(res) => res
+      }
+    } else if uk.custom_fns.is_empty() {
+      let sub_uk = match
         UniversalKriging3D::new(
           sub,
           drift=uk.drift_kind,
@@ -272,8 +352,13 @@ pub fn loocv_uk3d(uk : UniversalKriging3D) -> Result[LoocvResult, KrigingError] 
         Err(e) => return Err(e)
         Ok(m) => m
       }
-    } else {
       match
+        sub_uk.predict_point(uk.points[i].x, uk.points[i].y, uk.points[i].z) {
+        Err(e) => return Err(e)
+        Ok(res) => res
+      }
+    } else {
+      let sub_uk = match
         UniversalKriging3D::new_with_custom_drift(
           sub,
           uk.custom_fns,
@@ -287,11 +372,11 @@ pub fn loocv_uk3d(uk : UniversalKriging3D) -> Result[LoocvResult, KrigingError] 
         Err(e) => return Err(e)
         Ok(m) => m
       }
-    }
-    let (p, v) = match
-      sub_uk.predict_point(uk.points[i].x, uk.points[i].y, uk.points[i].z) {
-      Err(e) => return Err(e)
-      Ok(res) => res
+      match
+        sub_uk.predict_point(uk.points[i].x, uk.points[i].y, uk.points[i].z) {
+        Err(e) => return Err(e)
+        Ok(res) => res
+      }
     }
     observed[i] = uk.points[i].value
     predicted[i] = p
@@ -383,6 +468,9 @@ pub fn audit_ok2d(
     }
     let mut w_sum = 0.0
     for w in d.weights {
+      if !is_finite(w) {
+        non_finite = non_finite + 1
+      }
       w_sum = w_sum + w
     }
     let w_err = abs_f64(w_sum - 1.0)
@@ -509,19 +597,11 @@ pub fn audit_uk2d(
   let mut min_var = 1.0e300
   let mut non_finite = 0
 
-  let check_point = fn(
-    x : Double,
-    y : Double,
+  let check_detail = fn(
+    d : PointPredictionDetail,
+    target_drift : Array[Double],
     expected_val : Double?,
-  ) -> Result[Unit, KrigingError] {
-    let d = match uk.predict_detail(x, y) {
-      Err(e) => return Err(e)
-      Ok(res) => res
-    }
-    let target_drift = match uk.eval_drift(x, y) {
-      Err(e) => return Err(e)
-      Ok(v) => v
-    }
+  ) -> Unit {
     if !is_finite(d.prediction) || !is_finite(d.variance) {
       non_finite = non_finite + 1
     }
@@ -564,37 +644,91 @@ pub fn audit_uk2d(
         }
       None => ()
     }
-    Ok(())
   }
 
-  for i in 0..<n {
-    let p = uk.points[i]
-    match check_point(p.x, p.y, Some(p.value)) {
+  if uk.has_external {
+    let ext_n = uk.drift_count - 1
+    for i in 0..<n {
+      let p = uk.points[i]
+      let target_ext : Array[Double] = Array::makei(ext_n, fn(c) {
+        uk.sample_drift[i][c + 1]
+      })
+      let d = match uk.predict_detail_external(p.x, p.y, target_ext) {
+        Err(e) => return Err(e)
+        Ok(res) => res
+      }
+      check_detail(d, uk.sample_drift[i], Some(p.value))
+    }
+    // Midpoint probes using linearly interpolated external covariates
+    for i in 0..<(n - 1) {
+      let mid_ext : Array[Double] = Array::makei(ext_n, fn(c) {
+        0.5 * (uk.sample_drift[i][c + 1] + uk.sample_drift[i + 1][c + 1])
+      })
+      let mid_drift : Array[Double] = Array::makei(uk.drift_count, fn(m) {
+        if m == 0 {
+          1.0
+        } else {
+          mid_ext[m - 1]
+        }
+      })
+      let d = match
+        uk.predict_detail_external(
+          0.5 * (uk.points[i].x + uk.points[i + 1].x),
+          0.5 * (uk.points[i].y + uk.points[i + 1].y),
+          mid_ext,
+        ) {
+        Err(e) => return Err(e)
+        Ok(res) => res
+      }
+      check_detail(d, mid_drift, None)
+    }
+  } else {
+    let check_point = fn(
+      x : Double,
+      y : Double,
+      expected_val : Double?,
+    ) -> Result[Unit, KrigingError] {
+      let d = match uk.predict_detail(x, y) {
+        Err(e) => return Err(e)
+        Ok(res) => res
+      }
+      let target_drift = match uk.eval_drift(x, y) {
+        Err(e) => return Err(e)
+        Ok(v) => v
+      }
+      check_detail(d, target_drift, expected_val)
+      Ok(())
+    }
+
+    for i in 0..<n {
+      let p = uk.points[i]
+      match check_point(p.x, p.y, Some(p.value)) {
+        Err(e) => return Err(e)
+        Ok(_) => ()
+      }
+    }
+    let mut cx = 0.0
+    let mut cy = 0.0
+    for p in uk.points {
+      cx = cx + p.x
+      cy = cy + p.y
+    }
+    cx = cx / n.to_double()
+    cy = cy / n.to_double()
+    match check_point(cx, cy, None) {
       Err(e) => return Err(e)
       Ok(_) => ()
     }
-  }
-  let mut cx = 0.0
-  let mut cy = 0.0
-  for p in uk.points {
-    cx = cx + p.x
-    cy = cy + p.y
-  }
-  cx = cx / n.to_double()
-  cy = cy / n.to_double()
-  match check_point(cx, cy, None) {
-    Err(e) => return Err(e)
-    Ok(_) => ()
-  }
-  for i in 0..<(n - 1) {
-    match
-      check_point(
-        0.5 * (uk.points[i].x + uk.points[i + 1].x),
-        0.5 * (uk.points[i].y + uk.points[i + 1].y),
-        None,
-      ) {
-      Err(e) => return Err(e)
-      Ok(_) => ()
+    for i in 0..<(n - 1) {
+      match
+        check_point(
+          0.5 * (uk.points[i].x + uk.points[i + 1].x),
+          0.5 * (uk.points[i].y + uk.points[i + 1].y),
+          None,
+        ) {
+        Err(e) => return Err(e)
+        Ok(_) => ()
+      }
     }
   }
 
@@ -670,10 +804,18 @@ pub fn audit_uk2d(
     None => 1.0
   }
 
+  let uk2_method = if uk.has_external {
+    "universal_2d_external"
+  } else if !uk.custom_fns.is_empty() {
+    "universal_2d_custom"
+  } else {
+    "universal_2d_" + uk.drift_kind.name()
+  }
+
   Ok({
     certified: findings.is_empty(),
     dimension: 2,
-    kriging_method: "universal_2d_" + uk.drift_kind.name(),
+    kriging_method: uk2_method,
     variogram_model: uk.model.kind.name(),
     sample_count: n,
     exact_values: uk.exact_values,
@@ -777,6 +919,9 @@ pub fn audit_ok3d(
     }
     let mut w_sum = 0.0
     for w in d.weights {
+      if !is_finite(w) {
+        non_finite = non_finite + 1
+      }
       w_sum = w_sum + w
     }
     let w_err = abs_f64(w_sum - 1.0)
@@ -899,20 +1044,11 @@ pub fn audit_uk3d(
   let mut min_var = 1.0e300
   let mut non_finite = 0
 
-  let check_point = fn(
-    x : Double,
-    y : Double,
-    z : Double,
+  let check_detail = fn(
+    d : PointPredictionDetail,
+    target_drift : Array[Double],
     expected_val : Double?,
-  ) -> Result[Unit, KrigingError] {
-    let d = match uk.predict_detail(x, y, z) {
-      Err(e) => return Err(e)
-      Ok(res) => res
-    }
-    let target_drift = match uk.eval_drift(x, y, z) {
-      Err(e) => return Err(e)
-      Ok(v) => v
-    }
+  ) -> Unit {
     if !is_finite(d.prediction) || !is_finite(d.variance) {
       non_finite = non_finite + 1
     }
@@ -954,41 +1090,96 @@ pub fn audit_uk3d(
         }
       None => ()
     }
-    Ok(())
   }
 
-  for i in 0..<n {
-    let p = uk.points[i]
-    match check_point(p.x, p.y, p.z, Some(p.value)) {
+  if uk.has_external {
+    let ext_n = uk.drift_count - 1
+    for i in 0..<n {
+      let p = uk.points[i]
+      let target_ext : Array[Double] = Array::makei(ext_n, fn(c) {
+        uk.sample_drift[i][c + 1]
+      })
+      let d = match uk.predict_detail_external(p.x, p.y, p.z, target_ext) {
+        Err(e) => return Err(e)
+        Ok(res) => res
+      }
+      check_detail(d, uk.sample_drift[i], Some(p.value))
+    }
+    for i in 0..<(n - 1) {
+      let mid_ext : Array[Double] = Array::makei(ext_n, fn(c) {
+        0.5 * (uk.sample_drift[i][c + 1] + uk.sample_drift[i + 1][c + 1])
+      })
+      let mid_drift : Array[Double] = Array::makei(uk.drift_count, fn(m) {
+        if m == 0 {
+          1.0
+        } else {
+          mid_ext[m - 1]
+        }
+      })
+      let d = match
+        uk.predict_detail_external(
+          0.5 * (uk.points[i].x + uk.points[i + 1].x),
+          0.5 * (uk.points[i].y + uk.points[i + 1].y),
+          0.5 * (uk.points[i].z + uk.points[i + 1].z),
+          mid_ext,
+        ) {
+        Err(e) => return Err(e)
+        Ok(res) => res
+      }
+      check_detail(d, mid_drift, None)
+    }
+  } else {
+    let check_point = fn(
+      x : Double,
+      y : Double,
+      z : Double,
+      expected_val : Double?,
+    ) -> Result[Unit, KrigingError] {
+      let d = match uk.predict_detail(x, y, z) {
+        Err(e) => return Err(e)
+        Ok(res) => res
+      }
+      let target_drift = match uk.eval_drift(x, y, z) {
+        Err(e) => return Err(e)
+        Ok(v) => v
+      }
+      check_detail(d, target_drift, expected_val)
+      Ok(())
+    }
+
+    for i in 0..<n {
+      let p = uk.points[i]
+      match check_point(p.x, p.y, p.z, Some(p.value)) {
+        Err(e) => return Err(e)
+        Ok(_) => ()
+      }
+    }
+    let mut cx = 0.0
+    let mut cy = 0.0
+    let mut cz = 0.0
+    for p in uk.points {
+      cx = cx + p.x
+      cy = cy + p.y
+      cz = cz + p.z
+    }
+    cx = cx / n.to_double()
+    cy = cy / n.to_double()
+    cz = cz / n.to_double()
+    match check_point(cx, cy, cz, None) {
       Err(e) => return Err(e)
       Ok(_) => ()
     }
-  }
-  let mut cx = 0.0
-  let mut cy = 0.0
-  let mut cz = 0.0
-  for p in uk.points {
-    cx = cx + p.x
-    cy = cy + p.y
-    cz = cz + p.z
-  }
-  cx = cx / n.to_double()
-  cy = cy / n.to_double()
-  cz = cz / n.to_double()
-  match check_point(cx, cy, cz, None) {
-    Err(e) => return Err(e)
-    Ok(_) => ()
-  }
-  for i in 0..<(n - 1) {
-    match
-      check_point(
-        0.5 * (uk.points[i].x + uk.points[i + 1].x),
-        0.5 * (uk.points[i].y + uk.points[i + 1].y),
-        0.5 * (uk.points[i].z + uk.points[i + 1].z),
-        None,
-      ) {
-      Err(e) => return Err(e)
-      Ok(_) => ()
+    for i in 0..<(n - 1) {
+      match
+        check_point(
+          0.5 * (uk.points[i].x + uk.points[i + 1].x),
+          0.5 * (uk.points[i].y + uk.points[i + 1].y),
+          0.5 * (uk.points[i].z + uk.points[i + 1].z),
+          None,
+        ) {
+        Err(e) => return Err(e)
+        Ok(_) => ()
+      }
     }
   }
 
@@ -1064,10 +1255,18 @@ pub fn audit_uk3d(
     None => 1.0
   }
 
+  let uk3_method = if uk.has_external {
+    "universal_3d_external"
+  } else if !uk.custom_fns.is_empty() {
+    "universal_3d_custom"
+  } else {
+    "universal_3d_" + uk.drift_kind.name()
+  }
+
   Ok({
     certified: findings.is_empty(),
     dimension: 3,
-    kriging_method: "universal_3d_" + uk.drift_kind.name(),
+    kriging_method: uk3_method,
     variogram_model: uk.model.kind.name(),
     sample_count: n,
     exact_values: uk.exact_values,

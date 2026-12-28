@@ -127,3 +127,45 @@ test "readme csv unit invariance and offline svg/html report" {
   assert_true(html.contains("CERTIFIED"))
 }
 ```
+
+## 6. External Drift (KED) Audit & Strict UTF-16 LE BOM Bytes Parsing
+
+```mbt check
+///|
+test "readme external drift KED audit and UTF-16 LE BOM parsing" {
+  // 2D Kriging with External Drift (KED) + native LOOCV & Audit Certificate
+  let pts = @pykrige.synthetic_elevation_2d()
+  let cov : Array[Double] = Array::makei(pts.length(), fn(i) {
+    0.4 * pts[i].x - 0.2 * pts[i].y
+  })
+  let ked = @pykrige.UniversalKriging2D::new_with_external_drift(
+    pts,
+    [cov],
+    variogram_kind=Spherical,
+    nlags=6,
+  ).unwrap()
+  let (z_pred, ss_pred) = ked
+    .predict_point_external(50.0, 50.0, [0.4 * 50.0 - 0.2 * 50.0])
+    .unwrap()
+  assert_true(@pykrige.is_finite(z_pred) && ss_pred >= 0.0)
+  let cert = @pykrige.audit_uk2d(ked).unwrap()
+  assert_true(cert.certified)
+  assert_eq(cert.kriging_method, "universal_2d_external")
+
+  // Strict pure-MoonBit UTF-16 LE BOM byte stream parsing
+  let raw_csv = "# UNIT: M\r\n\"x\",\"y\",\"value\"\r\n0,0,10\r\n10,0,20\r\n0,10,30\r\n"
+  let buf : FixedArray[Byte] = FixedArray::make(
+    2 + raw_csv.length() * 2,
+    b'\x00',
+  )
+  buf[0] = b'\xFF'
+  buf[1] = b'\xFE'
+  for i in 0..<raw_csv.length() {
+    let cu = raw_csv[i].to_int()
+    buf[2 + i * 2] = (cu & 0xFF).to_byte()
+    buf[2 + i * 2 + 1] = ((cu >> 8) & 0xFF).to_byte()
+  }
+  let parsed = @pykrige.parse_points_2d_bytes(Bytes::from_array(buf)).unwrap()
+  assert_eq(parsed.length(), 3)
+}
+```

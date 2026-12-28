@@ -76,5 +76,5 @@ MoonBit PyKrige（`AgNHor/pykrige`）是经典 Python 地统计学与空间插�
 ## 8. GitHub 仓库、Mooncakes 包与提交记录
 
 - **目标仓库**：`https://github.com/AgNHor/moonbit-pykrige`
-- **Mooncakes 模块状态**：`AgNHor/pykrige@0.1.0` 已绑定正式 `mooncakes.io` 发布者命名空间（已通过 `moon package --list` 与 9 项对抗变异归档门禁及三后端 `examples/public_consumer/` 独立消费验证；待执行 `moon publish` 完成线上发布后，即支持下游直接通过 `moon add` 安装）。
-- **提交记录与 CI 覆盖**：`main` 分支按架构与验证阶段分步规范提交（**12 个逻辑清晰提交**，工作区洁净、无构建产物污染），配套 13 步 GitHub Actions 工作流（`.github/workflows/ci.yml`），完整覆盖 `moonc >= 1.0.0-rc1`（兼容 `v1.0.0-rc3`）、`moon fmt --check`、`.mbti` 接口冻结、三后端 `--deny-warn` 测试与 Release 构建、`tools/bench_perf.py` 三后端性能基准、`moon package` 9 变异门禁、28 项 CLI 契约测试、三后端独立消费者测试以及 NumPy/SciPy + 上游 PyKrige 双重离线交叉验证。
+- **Mooncakes 在线包**：`AgNHor/pykrige@0.1.0` 已正式发布上线（`https://mooncakes.io/docs/AgNHor/pykrige`，HTTP 200，可直接通过 `moon add AgNHor/pykrige@0.1.0` 安装；已通过 `moon package --list`、9 项对抗变异归档门禁及三后端 `examples/public_consumer/` 独立消费验证）。
+- **提交记录与 CI 绿灯证据**：`main` 分支按架构与验证阶段分步规范提交（**13 个逻辑清晰提交**，工作区洁净、无构建产物污染），GitHub Actions 工作流（`.github/workflows/ci.yml`）在远端 `HEAD` 上全绿通过（**Run `52282797044`**，`https://github.com/AgNHor/moonbit-pykrige/actions/runs/52282797044`），完整覆盖 `moonc >= 1.0.0-rc1`（兼容 `v1.0.0-rc3`）、`moon fmt --check`、`.mbti` 接口冻结、三后端 `--deny-warn` 测试与 Release 构建、`tools/bench_perf.py` 三后端性能基准、`moon package` 9 变异门禁、28 项 CLI 契约测试、三后端独立消费者测试以及 NumPy/SciPy + 上游 PyKrige 双重离线交叉验证。

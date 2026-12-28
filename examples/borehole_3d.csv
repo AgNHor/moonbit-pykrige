@@ -1,4 +1,4 @@
-# NAME: Synthetic 3D Subsurface Borehole Benchmark (moonport/pykrige, Apache-2.0)
+# NAME: Synthetic 3D Subsurface Borehole Benchmark (AgNHor/pykrige, Apache-2.0)
 # UNIT: M
 # VALUE_UNIT: mg/L
 x,y,z,value

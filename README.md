@@ -1,8 +1,8 @@
-# MoonBit PyKrige (`moonport/pykrige`)
+# MoonBit PyKrige (`AgNHor/pykrige`)
 
 Clean-room pure **MoonBit 1.0** (`moonc >= 1.0.0-rc1`) port of **`GeoStat-Framework/PyKrige`** (BSD-3-Clause) for geostatistics, experimental & theoretical variogram modeling, and **2D / 3D Ordinary & Universal Kriging** spatial interpolation — with **zero third-party runtime dependencies** (`moonbitlang/core` only), **zero C/Python FFI**, full **JS / Wasm-GC / Native** cross-backend parity (`4.441e-16` max drift), independent **Audit Certificates**, and zero-dependency **SVG & offline HTML5** visualization.
 
-> **Pre-submission namespace notice**: `moonport/pykrige@0.1.0` is a local pre-submission placeholder namespace. Once bound to a live `mooncakes.io` publisher account and published via `moon publish`, downstream projects will be able to install it directly from Mooncakes.
+> **Publication status**: `AgNHor/pykrige@0.1.0` is bound to the official `mooncakes.io` publisher namespace (`https://github.com/AgNHor/moonbit-pykrige`) and verified for packaging (`moon package --list`); once `moon publish` completes, downstream projects will be able to install it directly from Mooncakes.
 
 ## Core Capabilities
 

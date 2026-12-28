@@ -1,5 +1,5 @@
 ///|
-/// Standalone external consumer module exercising the public `moonport/pykrige` API
+/// Standalone external consumer module exercising the public `AgNHor/pykrige` API
 /// across JS, Wasm-GC, and Native backends via `moon work`.
 fn main {
   // 1. Parse unit-tagged 2D elevation CSV & verify KM/M unit invariance

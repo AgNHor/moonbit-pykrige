@@ -2,25 +2,25 @@
 
 ## 1. 项目名称
 
-MoonBit PyKrige：忠实移植 `GeoStat-Framework/PyKrige` 数学规范的纯 MoonBit 地统计学、变异函数建模与 2D/3D 普通及泛克里金空间插值库（模块名 `moonport/pykrige`）
+MoonBit PyKrige：忠实移植 `GeoStat-Framework/PyKrige` 数学规范的纯 MoonBit 地统计学、变异函数建模与 2D/3D 普通及泛克里金空间插值库（模块名 `AgNHor/pykrige`）
 
 ## 2. 项目简介
 
-MoonBit PyKrige（`moonport/pykrige`）是经典 Python 地统计学与空间插值库 **`GeoStat-Framework/PyKrige`（BSD-3-Clause 许可证）** 的 **Clean-Room 纯 MoonBit 1.0 完整移植与工程化交付项目**。项目在零第三方运行时依赖（仅依赖标准库 `moonbitlang/core`）、零 C/Python FFI 的前提下，完整实现了经验半变异函数估计（全向及 2D/3D 方向性，支持经典 **Matheron** 与抗离群点稳健 **Cressie-Hawkins** 估计量）、全部 **6 种 PyKrige 标准理论变异函数模型**（`Linear`、`Power`、`Gaussian`、`Spherical`、`Exponential`、`HoleEffect`）及多起点阻尼 **Levenberg-Marquardt** 加权非线性最小二乘自动拟合、2D 与 3D 几何各向异性变换、**2D/3D 普通克里金（`OrdinaryKriging2D` / `OrdinaryKriging3D`）** 与 **2D/3D 泛克里金（`UniversalKriging2D` / `UniversalKriging3D`）**（支持全局部分主元 LU 预分解、对称 Jacobi Moore-Penrose 伪逆正则化与移动邻域 k-NN 局部求解，以及常数/区域线性/区域二次/自定义函数/外部漂移 KED）、带物理单位归一化与 1-based 行号诊断的 fail-closed CSV/地学数据表解析器、留一交叉验证（LOOCV）、独立数学完整性审计证书（`KrigingAuditCertificate`）、快照回归比对门禁（`diff`）以及零依赖纯 MoonBit **SVG（含 Marching Squares 等值线）与离线 HTML5 报告可视化**。项目完整支持 JS、Wasm-GC、Native 三个后端，基于 `moonc >= 1.0.0-rc1`，经独立 Python + NumPy/SciPy 基准求解器交叉验证全部 12 类核心场景最大绝对误差仅 **`5.798e-12`**，三后端浮点最大漂移 **`4.441e-16`**。
+MoonBit PyKrige（`AgNHor/pykrige`）是经典 Python 地统计学与空间插值库 **`GeoStat-Framework/PyKrige`（BSD-3-Clause 许可证）** 的 **Clean-Room 纯 MoonBit 1.0 完整移植与工程化交付项目**。项目在零第三方运行时依赖（仅依赖标准库 `moonbitlang/core`）、零 C/Python FFI 的前提下，完整实现了经验半变异函数估计（全向及 2D/3D 方向性，支持经典 **Matheron** 与抗离群点稳健 **Cressie-Hawkins** 估计量）、全部 **6 种 PyKrige 标准理论变异函数模型**（`Linear`、`Power`、`Gaussian`、`Spherical`、`Exponential`、`HoleEffect`）及多起点阻尼 **Levenberg-Marquardt** 加权非线性最小二乘自动拟合、2D 与 3D 几何各向异性变换、**2D/3D 普通克里金（`OrdinaryKriging2D` / `OrdinaryKriging3D`）** 与 **2D/3D 泛克里金（`UniversalKriging2D` / `UniversalKriging3D`）**（支持全局部分主元 LU 预分解、对称 Jacobi Moore-Penrose 伪逆正则化与移动邻域 k-NN 局部求解，以及常数/区域线性/区域二次/自定义函数/外部漂移 KED）、带物理单位归一化与 1-based 行号诊断的 fail-closed CSV/地学数据表解析器、留一交叉验证（LOOCV）、独立数学完整性审计证书（`KrigingAuditCertificate`）、快照回归比对门禁（`diff`）以及零依赖纯 MoonBit **SVG（含 Marching Squares 等值线）与离线 HTML5 报告可视化**。项目完整支持 JS、Wasm-GC、Native 三个后端，基于 `moonc >= 1.0.0-rc1`，经独立 Python + NumPy/SciPy 基准求解器交叉验证全部 12 类核心场景最大绝对误差仅 **`5.798e-12`**，三后端浮点最大漂移 **`4.441e-16`**。
 
 ## 3. 项目方向与通用性说明
 
 - **方向**：开源基础科学计算库移植 / 地统计学与空间插值核心引擎 / 工程质量审计与可视化工具链。
-- **通用性**：克里金插值（Kriging）作为地统计学中的最佳线性无偏估计（BLUE），不仅给出空间连续预测场 $z^*(x)$，还同时给出精确的空间估计不确定度方差 $\sigma_K^2(x)$，广泛应用于数字高程模型（DEM）空洞修补、矿产储量三维品位估值、地下水头与污染物羽流反演、气象/环境监测网格化与浏览器端 Wasm-GC 地理科学可视化。`moonport/pykrige` 提供不绑定任何单一领域的数据抽象（`Point2D` / `Point3D`、`Query2D` / `Query3D`、`VariogramModel`、`Anisotropy2D` / `Anisotropy3D`、`Grid2DResult` / `Grid3DResult`），既可作为纯 MoonBit 包编译到浏览器 Wasm-GC、Node.js 或 Native 原生二进制，也可通过 `js/` CommonJS 导出与零依赖 Node CLI `tools/pykrige.cjs`（versioned JSON schema `"moonbit.pykrige.v1"`）直接接入 CI 回归门禁与自动化地学数据处理管线。
-- **生态查重与相邻包对比说明（2026-12-25 全量概念核查）**：于 **2026-12-25** 对 `mooncakes.io` 全量 **4,130** 个已发布包及 GitHub `language:MoonBit` 公开仓库按概念与同义词集合 `kriging, variogram, semivariogram, geostat, pykrige, idw, spatial interpolation` 执行系统查重。核查结果：`mooncakes.io` 上命中 **0** 个克里金 / 变异函数 / 地统计学包，GitHub `language:MoonBit` 仓库中同样为 **0** 个。下表明确梳理 `moonport/pykrige` 与现有 5 个相邻 Mooncakes 生态包的职责边界与协同衔接场景：
+- **通用性**：克里金插值（Kriging）作为地统计学中的最佳线性无偏估计（BLUE），不仅给出空间连续预测场 $z^*(x)$，还同时给出精确的空间估计不确定度方差 $\sigma_K^2(x)$，广泛应用于数字高程模型（DEM）空洞修补、矿产储量三维品位估值、地下水头与污染物羽流反演、气象/环境监测网格化与浏览器端 Wasm-GC 地理科学可视化。`AgNHor/pykrige` 提供不绑定任何单一领域的数据抽象（`Point2D` / `Point3D`、`Query2D` / `Query3D`、`VariogramModel`、`Anisotropy2D` / `Anisotropy3D`、`Grid2DResult` / `Grid3DResult`），既可作为纯 MoonBit 包编译到浏览器 Wasm-GC、Node.js 或 Native 原生二进制，也可通过 `js/` CommonJS 导出与零依赖 Node CLI `tools/pykrige.cjs`（versioned JSON schema `"moonbit.pykrige.v1"`）直接接入 CI 回归门禁与自动化地学数据处理管线。
+- **生态查重与相邻包对比说明（2026-12-28 全量概念核查）**：于 **2026-12-28** 对 `mooncakes.io` 全量 **4,936** 个已发布包及 GitHub `language:MoonBit` 公开仓库按概念与同义词集合 `kriging, variogram, semivariogram, geostat, pykrige, idw, spatial interpolation` 执行系统查重。核查结果：`mooncakes.io` 上命中 **0** 个克里金 / 变异函数 / 地统计学包，GitHub `language:MoonBit` 仓库中同样为 **0** 个。下表明确梳理 `AgNHor/pykrige` 与现有 5 个相邻 Mooncakes 生态包的职责边界与协同衔接场景：
 
-| 相邻 Mooncakes 包（版本） | 现有核心能力 | 与 `moonport/pykrige` 的核心差异 | 具体生态协同落地场景 |
+| 相邻 Mooncakes 包（版本） | 现有核心能力 | 与 `AgNHor/pykrige` 的核心差异 | 具体生态协同落地场景 |
 | --- | --- | --- | --- |
-| `totto2727/geo@0.1.4` | 2D 平面几何原语与拓扑谓词（点/线/多边形、包含/相交判断） | 无地统计学、变异函数估计或克里金空间插值能力 | 用 `totto2727/geo` 裁剪研究区多边形掩膜与边界查询点，再交由 `moonport/pykrige` 对区域内网格执行 2D 普通/泛克里金插值与不确定度评估 |
-| `wrMamba/moonlas@0.2.2` | LAS 1.1–1.4 激光雷达（LiDAR）点云二进制读写 | 专注点云容器解析，不包含空间方差建模与格网插值引擎 | 作为天然上游数据源：由 `wrMamba/moonlas` 读取稀疏地面点云 `(x, y, z)`，直接送入 `moonport/pykrige` 完成 DEM 空洞修补（Void-Filling）与高程误差标准差热力图输出 |
-| `moyunijieshi1/moon-flatgeobuf@0.3.0` | FlatGeobuf 高性能矢量地理要素读写 | 专注矢量要素 I/O，不具备地统计空间预测能力 | 从 `moyunijieshi1/moon-flatgeobuf` 读取监测站/钻孔矢量采样点属性表，无缝接入 `moonport/pykrige` 生成规则预测格网与 Marching Squares 等值线 SVG |
-| `chenliyi-cly/moonhealpix@0.2.2` | 球面 HEALPix 像素化与天体物理标量图映射 | 面向球面等面积像素网格，与平面/3D 笛卡尔空间协方差克里金问题域不同 | 面向地球科学局部工程/矿区/流域 2D/3D 空间插值时采用 `moonport/pykrige`，与球面全天图谱工具形成互补 |
-| `noweizongqing/numsolve@0.6.0` | 通用常微分方程（ODE）与线性方程组数值求解器 | 无空间变异函数、各向异性变换、克里金 KKT 系统或交叉验证诊断 | `moonport/pykrige` 专注领域专用的对称 KKT 预分解、对称 Jacobi 伪逆与地统计无偏/精确性审计闭环 |
+| `totto2727/geo@0.1.4` | 2D 平面几何原语与拓扑谓词（点/线/多边形、包含/相交判断） | 无地统计学、变异函数估计或克里金空间插值能力 | 用 `totto2727/geo` 裁剪研究区多边形掩膜与边界查询点，再交由 `AgNHor/pykrige` 对区域内网格执行 2D 普通/泛克里金插值与不确定度评估 |
+| `wrMamba/moonlas@0.2.2` | LAS 1.1–1.4 激光雷达（LiDAR）点云二进制读写 | 专注点云容器解析，不包含空间方差建模与格网插值引擎 | 作为天然上游数据源：由 `wrMamba/moonlas` 读取稀疏地面点云 `(x, y, z)`，直接送入 `AgNHor/pykrige` 完成 DEM 空洞修补（Void-Filling）与高程误差标准差热力图输出 |
+| `moyunijieshi1/moon-flatgeobuf@0.3.0` | FlatGeobuf 高性能矢量地理要素读写 | 专注矢量要素 I/O，不具备地统计空间预测能力 | 从 `moyunijieshi1/moon-flatgeobuf` 读取监测站/钻孔矢量采样点属性表，无缝接入 `AgNHor/pykrige` 生成规则预测格网与 Marching Squares 等值线 SVG |
+| `chenliyi-cly/moonhealpix@0.2.2` | 球面 HEALPix 像素化与天体物理标量图映射 | 面向球面等面积像素网格，与平面/3D 笛卡尔空间协方差克里金问题域不同 | 面向地球科学局部工程/矿区/流域 2D/3D 空间插值时采用 `AgNHor/pykrige`，与球面全天图谱工具形成互补 |
+| `noweizongqing/numsolve@0.6.0` | 通用常微分方程（ODE）与线性方程组数值求解器 | 无空间变异函数、各向异性变换、克里金 KKT 系统或交叉验证诊断 | `AgNHor/pykrige` 专注领域专用的对称 KKT 预分解、对称 Jacobi 伪逆与地统计无偏/精确性审计闭环 |
 
 ## 4. 预期使用场景（3 个端到端可复现案例）
 
@@ -75,6 +75,6 @@ MoonBit PyKrige（`moonport/pykrige`）是经典 Python 地统计学与空间插
 
 ## 8. GitHub 仓库、Mooncakes 包与提交记录
 
-- **目标仓库**：`https://github.com/moonport/moonbit-pykrige`
-- **Mooncakes 模块状态**：`moonport/pykrige@0.1.0` 当前为**本地预提交占位命名空间**（已通过 `moon package --list` 与 9 项对抗变异归档门禁及三后端 `examples/public_consumer/` 独立消费验证；待绑定正式可发布 `mooncakes.io` 账号并执行 `moon publish` 上线后，方支持下游直接通过 `moon add` 安装）。
-- **提交记录与 CI 覆盖**：`main` 分支按架构与验证阶段分步规范提交（**11 个逻辑清晰提交**，工作区洁净、无构建产物污染），配套 13 步 GitHub Actions 工作流（`.github/workflows/ci.yml`），完整覆盖 `moonc >= 1.0.0-rc1`（兼容 `v1.0.0-rc3`）、`moon fmt --check`、`.mbti` 接口冻结、三后端 `--deny-warn` 测试与 Release 构建、`tools/bench_perf.py` 三后端性能基准、`moon package` 9 变异门禁、28 项 CLI 契约测试、三后端独立消费者测试以及 NumPy/SciPy + 上游 PyKrige 双重离线交叉验证。
+- **目标仓库**：`https://github.com/AgNHor/moonbit-pykrige`
+- **Mooncakes 模块状态**：`AgNHor/pykrige@0.1.0` 已绑定正式 `mooncakes.io` 发布者命名空间（已通过 `moon package --list` 与 9 项对抗变异归档门禁及三后端 `examples/public_consumer/` 独立消费验证；待执行 `moon publish` 完成线上发布后，即支持下游直接通过 `moon add` 安装）。
+- **提交记录与 CI 覆盖**：`main` 分支按架构与验证阶段分步规范提交（**12 个逻辑清晰提交**，工作区洁净、无构建产物污染），配套 13 步 GitHub Actions 工作流（`.github/workflows/ci.yml`），完整覆盖 `moonc >= 1.0.0-rc1`（兼容 `v1.0.0-rc3`）、`moon fmt --check`、`.mbti` 接口冻结、三后端 `--deny-warn` 测试与 Release 构建、`tools/bench_perf.py` 三后端性能基准、`moon package` 9 变异门禁、28 项 CLI 契约测试、三后端独立消费者测试以及 NumPy/SciPy + 上游 PyKrige 双重离线交叉验证。

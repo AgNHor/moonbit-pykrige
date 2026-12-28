@@ -1,6 +1,6 @@
 # References, Upstream Attribution & Provenance (`SOURCES.md`)
 
-`moonport/pykrige` (`moonbit-pykrige`) is a clean-room, pure MoonBit (`moonc >= 1.0.0-rc1`) port of **`GeoStat-Framework/PyKrige`** for geostatistics, variogram modeling, and 2D/3D Ordinary & Universal Kriging spatial interpolation, licensed under the **Apache License, Version 2.0** (`LICENSE`), accompanied by [`NOTICE`](NOTICE), with **zero third-party runtime dependencies** (`moonbitlang/core` only) and zero C/Python FFI.
+`AgNHor/pykrige` (`moonbit-pykrige`) is a clean-room, pure MoonBit (`moonc >= 1.0.0-rc1`) port of **`GeoStat-Framework/PyKrige`** for geostatistics, variogram modeling, and 2D/3D Ordinary & Universal Kriging spatial interpolation, licensed under the **Apache License, Version 2.0** (`LICENSE`), accompanied by [`NOTICE`](NOTICE), with **zero third-party runtime dependencies** (`moonbitlang/core` only) and zero C/Python FFI.
 
 ## License Integrity
 
@@ -30,7 +30,7 @@
 
 ## Three-Tier Provenance Table for Datasets & Fixtures
 
-All built-in datasets in `datasets.mbt` and CSV files under `examples/` are either 100% original analytical fields created for `moonport/pykrige` or minimal factual coordinate tuples re-encoded for cross-verification. **No proprietary survey files or third-party copyrighted datasets are bundled.**
+All built-in datasets in `datasets.mbt` and CSV files under `examples/` are either 100% original analytical fields created for `AgNHor/pykrige` or minimal factual coordinate tuples re-encoded for cross-verification. **No proprietary survey files or third-party copyrighted datasets are bundled.**
 
 | Asset / Dataset | File / Function | Provenance Tier | License / Legal Basis | Description |
 | --- | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Validation & Independent Oracle Evidence (`VALIDATION.md`)
 
-All measurements below were recorded directly from `moonport/pykrige@0.1.0` compiled with **`moonc v1.0.0-rc3+59b6157b9`** (`moon 0.1.20261218`) on Python 3.13.9 (NumPy 2.5.1, SciPy 1.18.1) and Node.js v24.18.0.
+All measurements below were recorded directly from `AgNHor/pykrige@0.1.0` compiled with **`moonc v1.0.0-rc3+59b6157b9`** (`moon 0.1.20261218`) on Python 3.13.9 (NumPy 2.5.1, SciPy 1.18.1) and Node.js v24.18.0.
 
 ## 1. Compiler, Formatting, Interface & 3-Backend Test Suite
 

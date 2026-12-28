@@ -1,10 +1,10 @@
-name = "moonport/pykrige"
+name = "AgNHor/pykrige"
 
 version = "0.1.0"
 
 readme = "README.md"
 
-repository = "https://github.com/moonport/moonbit-pykrige"
+repository = "https://github.com/AgNHor/moonbit-pykrige"
 
 license = "Apache-2.0"
 

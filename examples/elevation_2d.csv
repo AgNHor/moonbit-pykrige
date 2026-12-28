@@ -1,4 +1,4 @@
-# NAME: Synthetic 2D Elevation DEM Benchmark (moonport/pykrige, Apache-2.0)
+# NAME: Synthetic 2D Elevation DEM Benchmark (AgNHor/pykrige, Apache-2.0)
 # UNIT: M
 # VALUE_UNIT: m
 x,y,value

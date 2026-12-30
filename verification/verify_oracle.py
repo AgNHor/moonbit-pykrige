@@ -376,8 +376,12 @@ def verify_license_and_notice() -> None:
     sha = hashlib.sha256(lic_bytes).hexdigest()
     assert sha == OFFICIAL_APACHE_2_0_SHA256, f"LICENSE SHA-256 mismatch: {sha}"
     notice = (ROOT / "NOTICE").read_text(encoding="utf-8")
-    assert "PyKrige Developers" in notice and "BSD 3-Clause" in notice
-    print(f"PASS LICENSE verbatim OSI Apache-2.0 (sha256={sha[:16]}...) + PyKrige BSD-3-Clause NOTICE")
+    assert (
+        "Copyright (c) 2015-2024, PyKrige Developers" in notice
+        and "BSD 3-Clause" in notice
+        and "not affiliated with" in notice
+    ), "NOTICE missing verbatim 2015-2024 PyKrige Developers attribution or non-endorsement disclaimer"
+    print(f"PASS LICENSE verbatim OSI Apache-2.0 (sha256={sha[:16]}...) + verbatim PyKrige (2015-2024) BSD-3-Clause NOTICE")
 
 
 def max_arr_diff(a, b) -> float:

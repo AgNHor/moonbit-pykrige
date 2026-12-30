@@ -133,10 +133,13 @@ def verify(archive: pathlib.Path) -> int:
 
             notice_text = pkg.read("NOTICE").decode("utf-8", errors="replace")
             if (
-                "PyKrige Developers" not in notice_text
+                "Copyright (c) 2015-2024, PyKrige Developers" not in notice_text
                 or "BSD 3-Clause" not in notice_text
+                or "not affiliated with" not in notice_text
             ):
-                fail("NOTICE missing required upstream PyKrige BSD-3-Clause attribution")
+                fail(
+                    "NOTICE missing required verbatim upstream PyKrige (2015-2024) BSD-3-Clause attribution or non-endorsement notice"
+                )
 
             expected_sources = local_moonbit_sources()
             archived_sources = {n for n in names if is_moonbit_source(n)}

@@ -1,6 +1,6 @@
 # Validation & Independent Oracle Evidence (`VALIDATION.md`)
 
-All measurements below were recorded directly from `AgNHor/pykrige@0.2.0` compiled with **`moonc v1.0.0-rc3+59b6157b9`** (`moon 0.1.20261218`) on Python 3.13.9 (NumPy 2.5.1, SciPy 1.18.1) and Node.js v24.18.0.
+All measurements below were recorded directly from `AgNHor/pykrige@0.2.1` compiled with **`moonc v1.0.0-rc3+59b6157b9`** (`moon 0.1.20261218`) on Python 3.13.9 (NumPy 2.5.1, SciPy 1.18.1) and Node.js v24.18.0.
 
 ## 1. Compiler, Formatting, Interface & 3-Backend Test Suite
 
@@ -55,7 +55,7 @@ Executing the full 14-scenario `cmd/audit_suite` workload under **`moonc v1.0.0-
 | Gate | Script | Verified Result |
 | --- | --- | --- |
 | OSI Apache-2.0 `LICENSE` integrity | `tools/verify-package.py` + `verification/verify_oracle.py` | **PASS** (11,358 B, LF, `SHA-256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`) |
-| Upstream BSD-3-Clause attribution | `tools/verify-package.py` + `verification/verify_oracle.py` | **PASS** (`NOTICE` contains verbatim `PyKrige Developers` BSD-3-Clause notice) |
+| Upstream BSD-3-Clause attribution | `tools/verify-package.py` + `verification/verify_oracle.py` | **PASS** (`NOTICE` contains verbatim `Copyright (c) 2015-2024, PyKrige Developers` BSD-3-Clause `main/LICENSE` & Condition 3 non-endorsement notice) |
 | Mooncakes archive & mutant gate | `.moonignore` + `moon package --list` + `tools/ci-package.py` | **PASS** (real archive excludes `verification/` & `.github/`; **10 / 10** adversarial mutants rejected) |
 | Node.js CLI subprocess contracts | `tools/ci-consumers.py` | **32 / 32 PASS** (`0`/`2`/`3` exit codes, `--stdin`, UTF-8/UTF-16 LE BOM, Excel-quoted CSV, geographic CRS & mid-file UNIT rejection, 3D directional `--dip`, `--exclusive`, non-ASCII/space paths, cross-CWD, SVG/HTML) |
 | Standalone external consumer | `tools/ci-public-consumer.py` | **PASS** on `js`, `wasm-gc`, and `native` (UTF-16 LE BOM parsing + OK2D/UK2D/OK3D/KED2D certified, `uk2d_loocv_rmse=0.5220`, `svg=49,624 B`, `html=60,838 B`) |

@@ -2,7 +2,7 @@
 
 Clean-room pure **MoonBit 1.0** (`moonc >= 1.0.0-rc1`) port of **`GeoStat-Framework/PyKrige`** (BSD-3-Clause) for geostatistics, experimental & theoretical variogram modeling, and **2D / 3D Ordinary & Universal Kriging** spatial interpolation — with **zero third-party runtime dependencies** (`moonbitlang/core` only), **zero C/Python FFI**, full **JS / Wasm-GC / Native** cross-backend parity (`4.441e-16` max drift), independent **Audit Certificates**, and zero-dependency **SVG & offline HTML5** visualization.
 
-> **Published on Mooncakes**: [`AgNHor/pykrige@0.2.0`](https://mooncakes.io/docs/AgNHor/pykrige) is live on `mooncakes.io` (`moon add AgNHor/pykrige@0.2.0`), verified green on GitHub Actions CI ([Run `52329963531`](https://github.com/AgNHor/moonbit-pykrige/actions/runs/52329963531)).
+> **Published on Mooncakes**: [`AgNHor/pykrige`](https://mooncakes.io/docs/AgNHor/pykrige) (`0.2.0` live, `0.2.1` compliance patch prepared), verified green on GitHub Actions CI ([Run `52330644503`](https://github.com/AgNHor/moonbit-pykrige/actions/runs/52330644503)).
 
 ## Core Capabilities
 
@@ -89,4 +89,6 @@ python3 verification/verify_pykrige.py
 - [`SOURCES.md`](SOURCES.md) — Mathematical references, upstream attribution & 3-tier fixture provenance
 - [`PROPOSAL.md`](PROPOSAL.md) — Complete 8-section hackathon technical proposal
 - [`LICENSE`](LICENSE) — Verbatim OSI Apache License 2.0 (`SHA-256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`)
-- [`NOTICE`](NOTICE) — Project Apache-2.0 notice and verbatim upstream `GeoStat-Framework/PyKrige` BSD-3-Clause notice
+- [`NOTICE`](NOTICE) — Project Apache-2.0 notice, BSD-3-Clause Condition 3 non-endorsement notice, and verbatim upstream `GeoStat-Framework/PyKrige` BSD-3-Clause `LICENSE`
+
+> **Independence & Non-Endorsement Notice**: `AgNHor/pykrige` (`moonbit-pykrige`) is an independent, unofficial clean-room MoonBit implementation and is not affiliated with, sponsored by, or endorsed by GeoStat-Framework or the PyKrige Developers.

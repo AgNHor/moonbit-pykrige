@@ -5,14 +5,15 @@
 ## License Integrity
 
 - Root [`LICENSE`](LICENSE) is the **verbatim, unmodified official OSI Apache License 2.0 text** (`https://www.apache.org/licenses/LICENSE-2.0.txt`, 11,358 bytes, 202 lines, LF line endings pinned in `.gitattributes`, SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`), continuously verified on every CI run by `tools/verify-package.py` and `verification/verify_oracle.py`.
-- Upstream `GeoStat-Framework/PyKrige` BSD-3-Clause copyright (`Copyright (c) 2014-2024, PyKrige Developers`) and full disclaimer are preserved verbatim in [`NOTICE`](NOTICE) per Apache-2.0 Section 4(d) and BSD-3-Clause conditions.
+- Upstream `GeoStat-Framework/PyKrige` BSD-3-Clause copyright (`Copyright (c) 2015-2024, PyKrige Developers`) and exact verbatim license text are preserved in [`NOTICE`](NOTICE) per Apache-2.0 Section 4(d) and BSD-3-Clause conditions, accompanied by an explicit non-endorsement disclaimer under BSD-3-Clause Condition 3.
 
 ## Upstream Project & Mathematical References
 
 1. **GeoStat-Framework/PyKrige (`BSD-3-Clause`)**
    - Upstream Repository: `https://github.com/GeoStat-Framework/PyKrige`
    - Documentation: `https://geostat-framework.readthedocs.io/projects/pykrige/`
-   - Upstream License: BSD-3-Clause (`Copyright (c) 2014-2024, PyKrige Developers`, reproduced verbatim in [`NOTICE`](NOTICE))
+   - Upstream License: BSD-3-Clause (`Copyright (c) 2015-2024, PyKrige Developers`, verbatim `main/LICENSE` reproduced in [`NOTICE`](NOTICE))
+   - Independence / Non-Endorsement: `AgNHor/pykrige` (`moonbit-pykrige`) is an independent, unofficial clean-room MoonBit implementation and is not affiliated with, sponsored by, or endorsed by GeoStat-Framework or the PyKrige Developers.
    - Clean-Room Ported Mathematical Formulations:
      - Theoretical variogram models: `Linear`, `Power`, `Gaussian` (effective range scaling `4/7 * range`), `Spherical`, `Exponential` (effective range scaling `range / 3`), and `HoleEffect` (`1 - (1 - d/(r/3)) * exp(-d/(r/3))`).
      - 2D geometric anisotropy (CCW axis rotation by `anisotropy_angle` + y-axis `anisotropy_scaling`) and 3D geometric anisotropy (sequential X, Y, Z CCW axis rotations + Y/Z scaling).
@@ -28,6 +29,9 @@
 3. **SHA-256 Digest (NIST FIPS PUB 180-4, Public Domain)**
    - Public-domain U.S. Federal specification (17 U.S.C. § 105) implemented from scratch in pure MoonBit in `linalg.mbt` for deterministic input fingerprinting inside `KrigingAuditCertificate`.
 
+4. **Perceptually Uniform Colormap Ramps (`viz.mbt`, CC0 1.0 Public Domain Reference)**
+   - `viridis_color` and `uncertainty_color` in `viz.mbt` are original 5-stop piecewise-linear RGB approximations inspired by Matplotlib's Viridis and Magma colormaps (created by Nathaniel Smith and Stéfan van der Walt and dedicated to the Public Domain under **CC0 1.0 Universal**).
+
 ## Three-Tier Provenance Table for Datasets & Fixtures
 
 All built-in datasets in `datasets.mbt` and CSV files under `examples/` are either 100% original analytical fields created for `AgNHor/pykrige` or minimal factual coordinate tuples re-encoded for cross-verification. **No proprietary survey files or third-party copyrighted datasets are bundled.**
@@ -38,7 +42,7 @@ All built-in datasets in `datasets.mbt` and CSV files under `examples/` are eith
 | `synthetic_anisotropic_vein_2d` | `datasets.mbt` | Tier 1: Original Synthetic | Apache-2.0 | 24-point 45°-oriented anisotropic ore-grade field with 2.5× range ratio |
 | `synthetic_linear_trend_2d` | `datasets.mbt` | Tier 1: Original Synthetic | Apache-2.0 | 20-point regional hydraulic gradient + correlated stationary residual (UK2D benchmark) |
 | `synthetic_subsurface_3d` | `datasets.mbt` / `examples/borehole_3d.csv` | Tier 1: Original Synthetic | Apache-2.0 | 24-point 3D layered subsurface borehole sampling network (OK3D/UK3D benchmark) |
-| `pykrige_doc_example_2d` | `datasets.mbt` | Tier 3: Factual Numeric Re-Encoding | Uncopyrightable 5-point numeric tuple (cited to PyKrige docs, BSD-3-Clause) | Canonical 5-point `(x, y, z)` test fixture from PyKrige quickstart documentation for direct 1:1 numerical parity verification |
+| `pykrige_doc_example_2d` | `datasets.mbt` | Tier 3: Factual Numeric Re-Encoding | Uncopyrightable 5-point numeric tuple; exact source `GeoStat-Framework/PyKrige` `examples/00_ordinary.py` (BSD-3-Clause notice preserved verbatim in `NOTICE`) | Canonical 5-point `(x, y, z)` test fixture from PyKrige `examples/00_ordinary.py` for direct 1:1 numerical parity verification |
 
 ## Offline Independent Reference Verification (Strictly Isolated)
 

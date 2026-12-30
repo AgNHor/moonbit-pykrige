@@ -69,16 +69,16 @@ MoonBit PyKrige（`AgNHor/pykrige`）是经典 Python 地统计学与空间插�
 ## 7. 依赖与开源合规说明
 
 - **运行时依赖**：零第三方运行时依赖（仅依赖 MoonBit 标准库 `moonbitlang/core`），零 C/Python FFI。
-- **上游参考与许可归属**：数学规范与 API 约定参考自 `GeoStat-Framework/PyKrige`（`https://github.com/GeoStat-Framework/PyKrige`，`BSD-3-Clause` 许可证，`Copyright (c) 2014-2024, PyKrige Developers`）。完整上游 BSD-3-Clause 版权与免责声明已逐字保留于仓库 `NOTICE` 与 `SOURCES.md`。
-- **三级基准数据溯源（详见 `SOURCES.md`）**：
+- **上游参考、非背书声明与许可归属**：数学规范与 API 约定参考自 `GeoStat-Framework/PyKrige`（`https://github.com/GeoStat-Framework/PyKrige`，`BSD-3-Clause` 许可证，`Copyright (c) 2015-2024, PyKrige Developers`）。上游 `main/LICENSE` 原文及符合 BSD-3-Clause 第 3 条的独立非背书声明（明确声明本项目为独立洁净室实现，与 GeoStat-Framework 及 PyKrige Developers 无隶属或背书关系）均已逐字保留于仓库 `NOTICE` 与 `SOURCES.md`，并由 CI 持续校验。
+- **三级基准数据与素材溯源（详见 `SOURCES.md`）**：
   - Tier 1 原创合成（Apache-2.0）：`synthetic_elevation_2d`（`examples/elevation_2d.csv`）、`synthetic_anisotropic_vein_2d`、`synthetic_linear_trend_2d`、`synthetic_subsurface_3d`（`examples/borehole_3d.csv`）均为本项目解析数学函数生成的原创测试数据集；
-  - Tier 2 公有领域法规依据：纯 MoonBit SHA-256 实现依据美国联邦标准 NIST FIPS PUB 180-4（17 U.S.C. § 105 公有领域）；
-  - Tier 3 文献事实数值重编码：`pykrige_doc_example_2d` 为 PyKrige 官方快速入门文档中的 5 点 `(x, y, z)` 公开测试数值元组，用于 1:1 交叉核验。仓库未拷贝任何第三方受版权保护实测数据集。
+  - Tier 2 公有领域法规与色带依据：纯 MoonBit SHA-256 实现依据美国联邦标准 NIST FIPS PUB 180-4（17 U.S.C. § 105 公有领域）；`viz.mbt` 中 Viridis / Magma 风格 5 锚点色带参考 Matplotlib 公有领域配色规范（CC0 1.0 Universal）；
+  - Tier 3 文献事实数值重编码：`pykrige_doc_example_2d` 源自 `GeoStat-Framework/PyKrige` `examples/00_ordinary.py`（BSD-3-Clause）中的 5 点 `(x, y, z)` 公开测试数值元组，用于 1:1 交叉核验。仓库未拷贝任何第三方受版权保护实测数据集。
 - **离线独立对照工具**：`verification/verify_oracle.py`（Python 3 + NumPy/SciPy）与 `verification/verify_pykrige.py`（可选对照上游 `pykrige`）通过 `.moonignore` 严格隔离于离线验证目录与 GitHub Actions CI，并由 `tools/verify-package.py` 与 `tools/ci-package.py` 持续校验确保未链接、未拷贝、亦绝不随 MoonBit 包归档分发。
 - **本项目许可证**：`Apache-2.0`（根目录 `LICENSE` 通过脚本安装 OSI 官方 11,358 字节 LF 原文，`.gitattributes` 锁定 `LICENSE text eol=lf`，SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`，由 `tools/verify-package.py` 与 `verification/verify_oracle.py` 持续校验）。
 
 ## 8. GitHub 仓库、Mooncakes 包与提交记录
 
 - **目标仓库**：`https://github.com/AgNHor/moonbit-pykrige`
-- **Mooncakes 在线包**：`AgNHor/pykrige@0.2.0` 已正式发布上线（`https://mooncakes.io/docs/AgNHor/pykrige`，HTTP 200，可直接通过 `moon add AgNHor/pykrige@0.2.0` 安装；发布归档通过 `.moonignore` 严格剔除 `verification/` 与 `.github/`，并经 `moon package --list`、10 项对抗变异归档门禁及三后端 `examples/public_consumer/` 独立消费验证）。
-- **提交记录与 CI 绿灯证据**：`main` 分支按架构与验证阶段分步规范提交（**15 个逻辑清晰提交**，工作区洁净、无构建产物污染），GitHub Actions 工作流（`.github/workflows/ci.yml`）在远端 `HEAD` 上全绿通过（**Run `52329963531`**，`https://github.com/AgNHor/moonbit-pykrige/actions/runs/52329963531`），完整覆盖 `moonc >= 1.0.0-rc1`（兼容 `v1.0.0-rc3`）、`moon fmt --check`、`.mbti` 接口冻结、三后端 `--deny-warn` 测试（39/39）与 Release 构建、`tools/bench_perf.py` 三后端性能基准、`moon package` 10 变异门禁、32 项 CLI 契约测试、三后端独立消费者测试以及 NumPy/SciPy + 上游 PyKrige 双重离线交叉验证。
+- **Mooncakes 在线包**：`AgNHor/pykrige` 已正式发布上线（`https://mooncakes.io/docs/AgNHor/pykrige`，HTTP 200，`0.2.0` 已在线，`0.2.1` 许可与归属修订版已通过 `.moonignore` 严格剔除 `verification/` / `.github/`、10 项对抗变异归档门禁及三后端 `examples/public_consumer/` 独立消费验证，待执行 `moon publish` 同步发布 `0.2.1`）。
+- **提交记录与 CI 绿灯证据**：`main` 分支按架构与验证阶段分步规范提交（**16 个逻辑清晰提交**，工作区洁净、无构建产物污染），GitHub Actions 工作流（`.github/workflows/ci.yml`）持续全绿通过（此前已绿灯 Run `52329963531` / `52330644503`），完整覆盖 `moonc >= 1.0.0-rc1`（兼容 `v1.0.0-rc3`）、`moon fmt --check`、`.mbti` 接口冻结、三后端 `--deny-warn` 测试（39/39）与 Release 构建、`tools/bench_perf.py` 三后端性能基准、`moon package` 10 变异门禁、32 项 CLI 契约测试、三后端独立消费者测试以及 NumPy/SciPy + 上游 PyKrige 双重离线交叉验证。

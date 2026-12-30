@@ -1,6 +1,6 @@
 # References, Upstream Attribution & Provenance (`SOURCES.md`)
 
-`AgNHor/pykrige` (`moonbit-pykrige`) is a clean-room, pure MoonBit (`moonc >= 1.0.0-rc1`) port of **`GeoStat-Framework/PyKrige`** for geostatistics, variogram modeling, and 2D/3D Ordinary & Universal Kriging spatial interpolation, licensed under the **Apache License, Version 2.0** (`LICENSE`), accompanied by [`NOTICE`](NOTICE), with **zero third-party runtime dependencies** (`moonbitlang/core` only) and zero C/Python FFI.
+`AgNHor/pykrige` (`moonbit-pykrige`) is a clean-room, pure MoonBit (`moonc >= 1.0.0-rc3`) port of **`GeoStat-Framework/PyKrige`** for geostatistics, variogram modeling, and 2D/3D Ordinary & Universal Kriging spatial interpolation, licensed under the **Apache License, Version 2.0** (`LICENSE`), accompanied by [`NOTICE`](NOTICE), with **zero third-party runtime dependencies** (`moonbitlang/core` only) and zero C/Python FFI.
 
 ## License Integrity
 

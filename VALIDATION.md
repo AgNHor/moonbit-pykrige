@@ -1,18 +1,18 @@
 # Validation & Independent Oracle Evidence (`VALIDATION.md`)
 
-All measurements below were recorded directly from `AgNHor/pykrige@0.2.1` compiled with **`moonc v1.0.0-rc3+59b6157b9`** (`moon 0.1.20261218`) on Python 3.13.9 (NumPy 2.5.1, SciPy 1.18.1) and Node.js v24.18.0.
+All measurements below were recorded directly from `AgNHor/pykrige@0.2.2` compiled with **`moonc v1.0.0-rc3+59b6157b9`** (`moon 0.1.20261218`) on Python 3.13.9 (NumPy 2.5.1, SciPy 1.18.1) and Node.js v24.18.0.
 
 ## 1. Compiler, Formatting, Interface & 3-Backend Test Suite
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| Minimum compiler floor | `python3 tools/check-moonc-version.py` | **PASS** (`moonc 1.0.0-rc3 >= 1.0.0-rc1`) |
+| Minimum compiler floor | `python3 tools/check-moonc-version.py` | **PASS** (`moonc 1.0.0-rc3 >= 1.0.0-rc3`) |
 | Formatting | `moon fmt --check` | **PASS** (0 diffs) |
-| Frozen `.mbti` interface | `moon info --target wasm-gc` + `git diff --exit-code -- '*.mbti'` | **PASS** |
+| Frozen `.mbti` interface | `moon info --target wasm-gc` + `git diff --exit-code -- '*.mbti'` | **PASS** (`// Generated file, DON'T EDIT IT`) |
 | All-target typecheck | `moon check --target all --deny-warn` | **PASS** (0 warnings, 0 errors) |
-| JS test suite + doc-tests | `moon test --target js --deny-warn` | **39 / 39 PASS** (incl. 5 white-box + 6 `README.mbt.md` doc-tests) |
-| Wasm-GC test suite + doc-tests | `moon test --target wasm-gc --deny-warn` | **39 / 39 PASS** |
-| Native test suite + doc-tests | `moon test --target native --deny-warn` | **39 / 39 PASS** |
+| JS debug & release tests + doc-tests | `moon test --target js [--release] --deny-warn` | **39 / 39 PASS** (debug & `--release`, incl. 5 white-box + 6 `README.mbt.md` doc-tests) |
+| Wasm-GC debug & release tests + doc-tests | `moon test --target wasm-gc [--release] --deny-warn` | **39 / 39 PASS** (debug & `--release`) |
+| Native debug & release tests + doc-tests | `moon test --target native [--release] --deny-warn` | **39 / 39 PASS** (debug & `--release`) |
 | Release builds | `moon build --target {js,wasm-gc,native} --release --deny-warn` | **PASS** (all 3 targets) |
 
 ## 2. Independent Python + NumPy/SciPy Oracle (`verification/verify_oracle.py`)

@@ -1,8 +1,35 @@
 # MoonBit PyKrige (`AgNHor/pykrige`)
 
-Clean-room pure **MoonBit 1.0** (`moonc >= 1.0.0-rc1`) port of **`GeoStat-Framework/PyKrige`** (BSD-3-Clause) for geostatistics, experimental & theoretical variogram modeling, and **2D / 3D Ordinary & Universal Kriging** spatial interpolation — with **zero third-party runtime dependencies** (`moonbitlang/core` only), **zero C/Python FFI**, full **JS / Wasm-GC / Native** cross-backend parity (`4.441e-16` max drift), independent **Audit Certificates**, and zero-dependency **SVG & offline HTML5** visualization.
+Clean-room pure **MoonBit 1.0** (`moonc >= 1.0.0-rc3`) port of **`GeoStat-Framework/PyKrige`** (BSD-3-Clause) for geostatistics, experimental & theoretical variogram modeling, and **2D / 3D Ordinary & Universal Kriging** spatial interpolation — with **zero third-party runtime dependencies** (`moonbitlang/core` only), **zero C/Python FFI**, full **JS / Wasm-GC / Native** cross-backend parity (`4.441e-16` max drift), independent **Audit Certificates**, and zero-dependency **SVG & offline HTML5** visualization.
 
-> **Published on Mooncakes**: [`AgNHor/pykrige@0.2.1`](https://mooncakes.io/docs/AgNHor/pykrige) is live on `mooncakes.io` (`moon add AgNHor/pykrige@0.2.1`), verified green on GitHub Actions CI ([Run `52667935902`](https://github.com/AgNHor/moonbit-pykrige/actions/runs/52667935902)).
+> **Published on Mooncakes**: [`AgNHor/pykrige`](https://mooncakes.io/docs/AgNHor/pykrige) (`0.2.1` live, `0.2.2` release prepared for `moonc >= 1.0.0-rc3`), verified green on GitHub Actions CI ([Run `52668498981`](https://github.com/AgNHor/moonbit-pykrige/actions/runs/52668498981)).
+
+## Installation
+
+```bash
+moon add AgNHor/pykrige
+```
+
+Import `@pykrige` in your package's `moon.pkg`:
+
+```moonbit
+import {
+  "AgNHor/pykrige",
+}
+```
+
+## Feature Matrix
+
+| Capability | MoonBit API (`AgNHor/pykrige`) | Backends (`js` / `wasm-gc` / `native`) | Independent Verification |
+| --- | --- | --- | --- |
+| Experimental semivariograms (2D/3D omnidirectional & directional) | `experimental_variogram_2d`, `experimental_variogram_3d` (`Matheron`, `CressieHawkins`) | All 3 (`--deny-warn`) | NumPy/SciPy (`2.274e-13`) |
+| All 6 PyKrige variogram models + LM auto-fitting | `Linear`, `Power`, `Gaussian` (`4/7`), `Spherical`, `Exponential` (`1/3`), `HoleEffect`, `fit_variogram*` | All 3 (`--deny-warn`) | NumPy/SciPy & upstream PyKrige (`9.02e-17`–`4.44e-16`) |
+| 2D & 3D geometric anisotropy | `Anisotropy2D`, `Anisotropy3D`, `adjust_points_2d`, `adjust_points_3d` | All 3 (`--deny-warn`) | Rotational equivariance + upstream PyKrige (`4.441e-16`) |
+| 2D & 3D Ordinary Kriging (global LU, Jacobi pinv, k-NN, exact/non-exact) | `OrdinaryKriging2D`, `OrdinaryKriging3D` (`predict_*`, `execute_grid`) | All 3 (`--deny-warn`) | NumPy/SciPy & upstream PyKrige (`<= 5.798e-12`) |
+| 2D & 3D Universal Kriging + Custom & External Drift (KED) | `UniversalKriging2D`, `UniversalKriging3D` (`Constant`, `RegionalLinear`, `RegionalQuadratic`, `new_with_custom_drift`, `new_with_external_drift`, `*_external`) | All 3 (`--deny-warn`) | NumPy/SciPy & upstream PyKrige `specified` (`1.563e-13`) |
+| Fail-closed UTF-8 / UTF-16 LE/BE BOM + unit-normalized CSV parser | `decode_strict_text_bytes`, `parse_table_{2d,3d}_{csv,bytes}` (`M`/`KM`/`CM`/`FT`, RFC-4180 quotes, geographic CRS rejection) | All 3 (`--deny-warn`) | Unit invariance (`2.842e-14`) + 32 CLI checks |
+| LOOCV, Audit Certificates & Snapshot Diff | `loocv_{ok,uk}{2d,3d}`, `audit_{ok,uk}{2d,3d}`, `diff_kriging_results`, `diff_grid_{2d,3d}` | All 3 (`--deny-warn`) | Native OK/UK/KED LOOCV vs NumPy/SciPy |
+| Zero-dependency SVG & offline HTML5 visualization | `render_variogram_svg`, `render_kriging_2d_svg` (Marching Squares), `render_html_report` | All 3 (`--deny-warn`) | XML-escaped, zero external URLs |
 
 ## Core Capabilities
 
@@ -70,6 +97,9 @@ moon check --target all --deny-warn
 moon test --target js --deny-warn
 moon test --target wasm-gc --deny-warn
 moon test --target native --deny-warn
+moon test --target js --release --deny-warn
+moon test --target wasm-gc --release --deny-warn
+moon test --target native --release --deny-warn
 moon build --target js --release --deny-warn
 moon build --target wasm-gc --release --deny-warn
 moon build --target native --release --deny-warn

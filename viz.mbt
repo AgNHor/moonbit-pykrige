@@ -336,7 +336,7 @@ pub fn render_variogram_svg(
         )
       }
     }
-    _ => ()
+    Linear | Power => ()
   }
 
   // Theoretical curve polyline
